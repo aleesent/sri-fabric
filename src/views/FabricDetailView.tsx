@@ -214,6 +214,8 @@ export const FabricDetailView: React.FC<FabricDetailViewProps> = ({
                         ? 'border-stone-200 hover:border-stone-400 bg-white'
                         : 'border-stone-200/60 bg-[#f9f8f6] opacity-40 cursor-not-allowed'
                     }`}
+                    aria-label={slot.hasImage ? `View image ${slot.index + 1} of ${fabric.name}` : `Image ${slot.index + 1} unavailable`}
+                    aria-pressed={isSelected}
                     title={slot.hasImage ? `Image ${slot.index + 1}` : `Image ${slot.index + 1} unavailable`}
                   >
                     {slot.hasImage ? (
@@ -342,10 +344,11 @@ export const FabricDetailView: React.FC<FabricDetailViewProps> = ({
                 </h2>
                 <button
                   type="button"
+                  aria-expanded={isDescriptionExpanded}
                   onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4a1122] hover:text-[#7d1c38] transition-colors cursor-pointer select-none"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4a1122] hover:text-[#7d1c38] transition-colors cursor-pointer select-none py-1"
                 >
-                  <span className="w-5 h-5 flex items-center justify-center rounded-full border border-stone-300 text-stone-700 text-xs font-semibold leading-none">
+                  <span aria-hidden="true" className="w-5 h-5 flex items-center justify-center rounded-full border border-stone-300 text-stone-700 text-xs font-semibold leading-none">
                     {isDescriptionExpanded ? '−' : '+'}
                   </span>
                   <span>{isDescriptionExpanded ? 'Read less' : 'Read more'}</span>
@@ -360,6 +363,7 @@ export const FabricDetailView: React.FC<FabricDetailViewProps> = ({
                 {/* Inline "+ Read more" / "− Read less" toggle */}
                 <button
                   type="button"
+                  aria-expanded={isDescriptionExpanded}
                   onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
                   className="text-xs font-semibold text-[#4a1122] hover:text-[#7d1c38] inline-flex items-center gap-1 transition-colors cursor-pointer pt-0.5 select-none"
                 >
@@ -371,27 +375,27 @@ export const FabricDetailView: React.FC<FabricDetailViewProps> = ({
               <div className="pt-5 mt-5 border-t border-stone-200/80">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-3.5 gap-x-6 text-xs">
                   <div>
-                    <span className="text-stone-400 block text-[11px] uppercase tracking-wider font-medium">Category</span>
+                    <span className="text-stone-600 block text-[11px] uppercase tracking-wider font-medium">Category</span>
                     <span className="text-stone-900 font-semibold text-sm mt-0.5 block">{categoryName || 'Saree'}</span>
                   </div>
 
                   <div>
-                    <span className="text-stone-400 block text-[11px] uppercase tracking-wider font-medium">Fabric & Weave</span>
+                    <span className="text-stone-600 block text-[11px] uppercase tracking-wider font-medium">Fabric & Weave</span>
                     <span className="text-stone-900 font-semibold text-sm mt-0.5 block">{fabric.fabricType || 'Saree'}</span>
                   </div>
 
                   <div>
-                    <span className="text-stone-400 block text-[11px] uppercase tracking-wider font-medium">Standard Width</span>
+                    <span className="text-stone-600 block text-[11px] uppercase tracking-wider font-medium">Standard Width</span>
                     <span className="text-stone-900 font-semibold text-sm mt-0.5 block">{fabric.width || '44 Inches (Standard Saree Width)'}</span>
                   </div>
 
                   <div>
-                    <span className="text-stone-400 block text-[11px] uppercase tracking-wider font-medium">Design Code</span>
+                    <span className="text-stone-600 block text-[11px] uppercase tracking-wider font-medium">Design Code</span>
                     <span className="text-stone-900 font-mono font-semibold text-sm mt-0.5 block">{designId}</span>
                   </div>
 
                   <div className="sm:col-span-2">
-                    <span className="text-stone-400 block text-[11px] uppercase tracking-wider font-medium">Minimum Order</span>
+                    <span className="text-stone-600 block text-[11px] uppercase tracking-wider font-medium">Minimum Order</span>
                     <span className="text-stone-900 font-semibold text-sm mt-0.5 block">{fabric.moq || 'Wholesale Bulk Orders & Custom Yardages on Request'}</span>
                   </div>
                 </div>

@@ -270,14 +270,15 @@ export const CatalogueView: React.FC<CatalogueViewProps> = ({
           </div>
 
           {/* Breadcrumb Navigation */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-stone-500">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-stone-600">
             <button
+              type="button"
               onClick={() => onNavigate ? onNavigate('/') : (window.location.href = '/')}
-              className="hover:text-stone-900 transition-colors cursor-pointer"
+              className="hover:text-stone-900 transition-colors cursor-pointer py-1"
             >
               Home
             </button>
-            <span className="text-stone-300 font-bold">›</span>
+            <span aria-hidden="true" className="text-stone-400 font-bold">›</span>
             <span className="text-stone-900 font-semibold">{breadcrumbLabel}</span>
           </nav>
         </div>
@@ -286,14 +287,16 @@ export const CatalogueView: React.FC<CatalogueViewProps> = ({
       {/* Mobile Filter Toggle Button */}
       <div className="lg:hidden max-w-[1660px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 flex items-center justify-between">
         <button
+          type="button"
           onClick={() => setIsMobileFiltersOpen(!isMobileFiltersOpen)}
-          className="px-4 py-2 bg-stone-900 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-xs"
+          aria-expanded={isMobileFiltersOpen}
+          className="px-4 py-2.5 min-h-[44px] bg-stone-900 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-xs cursor-pointer"
         >
-          <SlidersHorizontal className="w-3.5 h-3.5" />
+          <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
           <span>{isMobileFiltersOpen ? 'Close Filters' : 'Filter Products'}</span>
         </button>
 
-        <span className="text-xs text-stone-500 font-medium">
+        <span className="text-xs text-stone-600 font-medium">
           {totalItems} Results
         </span>
       </div>
@@ -316,68 +319,75 @@ export const CatalogueView: React.FC<CatalogueViewProps> = ({
               <div className="relative">
                 <input
                   type="text"
+                  aria-label={`Search ${pageTitle.toLowerCase()}`}
                   placeholder={`Search ${pageTitle.toLowerCase()}...`}
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full bg-[#f9f9f9] border border-stone-300 text-xs px-2.5 py-1.5 pr-8 text-stone-800 placeholder-stone-400 focus:outline-none focus:border-stone-900"
+                  className="w-full bg-[#f9f9f9] border border-stone-300 text-xs px-2.5 py-2 pr-8 text-stone-800 placeholder-stone-500 focus:outline-none focus:border-stone-900"
                 />
-                <Search className="w-3.5 h-3.5 text-stone-400 absolute right-2.5 top-2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-stone-500 absolute right-2.5 top-2.5 pointer-events-none" aria-hidden="true" />
               </div>
             </div>
 
             {/* Box 1: YOU'VE SELECTED (Shown when filters are active) */}
             {hasActiveFilters && (
               <div className="border border-stone-200 bg-white p-3 space-y-2.5 shadow-2xs">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-stone-900">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-stone-900">
                   YOU'VE SELECTED
-                </h3>
+                </h2>
 
                 <div className="space-y-1.5 text-xs text-stone-700">
                   {/* Category chips */}
                   {selectedCategories.map((catId) => {
                     const catObj = SHOP_CHECKBOX_CATEGORIES.find((c) => c.id === catId);
                     return (
-                      <div
+                      <button
+                        type="button"
                         key={catId}
                         onClick={() => toggleCategory(catId)}
-                        className="flex items-center gap-1.5 cursor-pointer hover:text-stone-950 group"
+                        aria-label={`Remove ${catObj?.name || catId} filter`}
+                        className="w-full flex items-center gap-1.5 cursor-pointer hover:text-stone-950 group text-left py-0.5"
                       >
-                        <span className="w-3.5 h-3.5 rounded-full border border-stone-400 flex items-center justify-center text-[10px] text-stone-500 group-hover:border-stone-900 group-hover:text-stone-900">
+                        <span aria-hidden="true" className="w-3.5 h-3.5 rounded-full border border-stone-500 flex items-center justify-center text-[10px] text-stone-600 group-hover:border-stone-900 group-hover:text-stone-900">
                           ×
                         </span>
                         <span className="truncate">{catObj?.name || catId}</span>
-                      </div>
+                      </button>
                     );
                   })}
 
                   {/* Weave chips */}
                   {selectedWeaves.map((weave) => (
-                    <div
+                    <button
+                      type="button"
                       key={weave}
                       onClick={() => toggleWeave(weave)}
-                      className="flex items-center gap-1.5 cursor-pointer hover:text-stone-950 group"
+                      aria-label={`Remove ${weave} weave filter`}
+                      className="w-full flex items-center gap-1.5 cursor-pointer hover:text-stone-950 group text-left py-0.5"
                     >
-                      <span className="w-3.5 h-3.5 rounded-full border border-stone-400 flex items-center justify-center text-[10px] text-stone-500 group-hover:border-stone-900 group-hover:text-stone-900">
+                      <span aria-hidden="true" className="w-3.5 h-3.5 rounded-full border border-stone-500 flex items-center justify-center text-[10px] text-stone-600 group-hover:border-stone-900 group-hover:text-stone-900">
                         ×
                       </span>
                       <span className="truncate">{weave}</span>
-                    </div>
+                    </button>
                   ))}
 
                   {/* Search query chip */}
                   {search.trim() && (
-                    <div
+                    <button
+                      type="button"
                       onClick={() => setSearch('')}
-                      className="flex items-center gap-1.5 cursor-pointer hover:text-stone-950 group"
+                      aria-label={`Remove search query ${search.trim()}`}
+                      className="w-full flex items-center gap-1.5 cursor-pointer hover:text-stone-950 group text-left py-0.5"
                     >
-                      <span className="w-3.5 h-3.5 rounded-full border border-stone-400 flex items-center justify-center text-[10px] text-stone-500 group-hover:border-stone-900 group-hover:text-stone-900">
+                      <span aria-hidden="true" className="w-3.5 h-3.5 rounded-full border border-stone-500 flex items-center justify-center text-[10px] text-stone-600 group-hover:border-stone-900 group-hover:text-stone-900">
                         ×
                       </span>
                       <span className="truncate">"{search.trim()}"</span>
-                    </div>
+                    </button>
                   )}
                 </div>
 
@@ -394,17 +404,19 @@ export const CatalogueView: React.FC<CatalogueViewProps> = ({
 
             {/* Box 2: CATEGORY (Checkbox list) */}
             <div className="border border-stone-200 bg-white p-3 sm:p-3.5 shadow-2xs">
-              <div
+              <button
+                type="button"
                 onClick={() => setIsCategoryOpen(!isCategoryOpen)}
-                className="flex items-center justify-between cursor-pointer select-none"
+                aria-expanded={isCategoryOpen}
+                className="w-full flex items-center justify-between cursor-pointer select-none text-left"
               >
-                <h3 className="text-xs font-bold uppercase tracking-wider text-stone-900">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-stone-900">
                   CATEGORY
-                </h3>
-                <span className="text-stone-500 hover:text-stone-900">
+                </h2>
+                <span className="text-stone-600 hover:text-stone-900" aria-hidden="true">
                   {isCategoryOpen ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
                 </span>
-              </div>
+              </button>
 
               {isCategoryOpen && (
                 <div className="pt-3 space-y-2">
@@ -413,18 +425,24 @@ export const CatalogueView: React.FC<CatalogueViewProps> = ({
                     return (
                       <label
                         key={cat.id}
-                        className="flex items-center gap-2 text-xs text-stone-700 hover:text-stone-950 cursor-pointer select-none group"
+                        className="flex items-center gap-2 text-xs text-stone-700 hover:text-stone-950 cursor-pointer select-none group py-0.5"
                       >
-                        <div
-                          onClick={() => toggleCategory(cat.id)}
-                          className={`w-3.5 h-3.5 border transition-colors flex items-center justify-center shrink-0 ${
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => toggleCategory(cat.id)}
+                          className="sr-only peer"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`w-3.5 h-3.5 border transition-colors flex items-center justify-center shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-stone-900 ${
                             isChecked
                               ? 'bg-stone-900 border-stone-900 text-white'
-                              : 'bg-white border-stone-300 group-hover:border-stone-500'
+                              : 'bg-white border-stone-400 group-hover:border-stone-600'
                           }`}
                         >
-                          {isChecked && <div className="w-1.5 h-1.5 bg-white" />}
-                        </div>
+                          {isChecked && <span className="w-1.5 h-1.5 bg-white block" />}
+                        </span>
                         <span className="leading-tight">{cat.name}</span>
                       </label>
                     );
@@ -435,17 +453,19 @@ export const CatalogueView: React.FC<CatalogueViewProps> = ({
 
             {/* Box 3: WEAVE & TEXTURE */}
             <div className="border border-stone-200 bg-white p-3 sm:p-3.5 shadow-2xs">
-              <div
+              <button
+                type="button"
                 onClick={() => setIsWeaveOpen(!isWeaveOpen)}
-                className="flex items-center justify-between cursor-pointer select-none"
+                aria-expanded={isWeaveOpen}
+                className="w-full flex items-center justify-between cursor-pointer select-none text-left"
               >
-                <h3 className="text-xs font-bold uppercase tracking-wider text-stone-900">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-stone-900">
                   FABRIC & WEAVE
-                </h3>
-                <span className="text-stone-500 hover:text-stone-900">
+                </h2>
+                <span className="text-stone-600 hover:text-stone-900" aria-hidden="true">
                   {isWeaveOpen ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
                 </span>
-              </div>
+              </button>
 
               {isWeaveOpen && (
                 <div className="pt-3 space-y-2 text-xs text-stone-700">
@@ -455,18 +475,24 @@ export const CatalogueView: React.FC<CatalogueViewProps> = ({
                       return (
                         <label
                           key={weave}
-                          onClick={() => toggleWeave(weave)}
-                          className="flex items-center gap-2 cursor-pointer hover:text-stone-950"
+                          className="flex items-center gap-2 cursor-pointer hover:text-stone-950 py-0.5"
                         >
-                          <div
-                            className={`w-3.5 h-3.5 border transition-colors flex items-center justify-center shrink-0 ${
+                          <input
+                            type="checkbox"
+                            checked={active}
+                            onChange={() => toggleWeave(weave)}
+                            className="sr-only peer"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className={`w-3.5 h-3.5 border transition-colors flex items-center justify-center shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-stone-900 ${
                               active
                                 ? 'bg-stone-900 border-stone-900 text-white'
-                                : 'bg-white border-stone-300'
+                                : 'bg-white border-stone-400'
                             }`}
                           >
-                            {active && <div className="w-1.5 h-1.5 bg-white" />}
-                          </div>
+                            {active && <span className="w-1.5 h-1.5 bg-white block" />}
+                          </span>
                           <span>{weave}</span>
                         </label>
                       );
@@ -480,10 +506,10 @@ export const CatalogueView: React.FC<CatalogueViewProps> = ({
           {/* ---------------------------------------------------------- */}
           {/* RIGHT COLUMN: TOOLBAR & 4-COLUMN PRODUCT GRID              */}
           {/* ---------------------------------------------------------- */}
-          <main className="flex-1 min-w-0 w-full space-y-4">
+          <div className="flex-1 min-w-0 w-full space-y-4">
             {/* Scope Filter Segment Tabs (All | Sarees | Fabrics | Top + Dupatta) */}
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 bg-white p-2.5 sm:p-3 border border-stone-200 shadow-2xs">
-              <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider mr-1 sm:mr-2">Category:</span>
+              <span className="text-[11px] font-bold text-stone-600 uppercase tracking-wider mr-1 sm:mr-2">Category:</span>
               <button
                 type="button"
                 onClick={() => { setActiveType('all'); setCurrentPage(1); }}
@@ -560,7 +586,7 @@ export const CatalogueView: React.FC<CatalogueViewProps> = ({
                 <div className="h-3.5 w-px bg-stone-200 hidden sm:block" />
 
                 <div className="flex items-center gap-1.5 font-medium">
-                  <span className="text-stone-400">View</span>
+                  <span className="text-stone-600">View</span>
                   {[24, 48, 'All'].map((val) => {
                     const isSelected =
                       val === 'All' ? itemsPerPage === 'all' : itemsPerPage === val;
@@ -572,10 +598,11 @@ export const CatalogueView: React.FC<CatalogueViewProps> = ({
                           setItemsPerPage(val === 'All' ? 'all' : (val as number));
                           setCurrentPage(1);
                         }}
-                        className={`px-1.5 py-0.5 rounded text-xs transition-colors cursor-pointer ${
+                        aria-pressed={isSelected}
+                        className={`px-2 py-1 min-h-[32px] rounded text-xs transition-colors cursor-pointer ${
                           isSelected
                             ? 'font-bold text-stone-950 underline underline-offset-4'
-                            : 'text-stone-500 hover:text-stone-900'
+                            : 'text-stone-600 hover:text-stone-900'
                         }`}
                       >
                         {val}
@@ -587,25 +614,27 @@ export const CatalogueView: React.FC<CatalogueViewProps> = ({
 
               {/* Right: Sort by Dropdown Selector */}
               <div className="flex items-center gap-2 self-end sm:self-auto">
-                <span className="text-stone-400 font-medium hidden md:inline text-xs">Sort:</span>
+                <label htmlFor="catalogue-sort-select" className="text-stone-600 font-medium hidden md:inline text-xs">Sort:</label>
                 <div className="relative">
                   <select
+                    id="catalogue-sort-select"
+                    aria-label="Sort products"
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
-                    className="appearance-none bg-stone-50/60 hover:bg-stone-50 border border-stone-200 hover:border-stone-400 py-1.5 pl-3 pr-8 text-xs text-stone-800 rounded-none focus:outline-none focus:border-stone-900 cursor-pointer transition-colors"
+                    className="appearance-none bg-stone-50/60 hover:bg-stone-50 border border-stone-300 hover:border-stone-500 py-1.5 pl-3 pr-8 text-xs text-stone-800 rounded-none focus:outline-none focus:border-stone-900 cursor-pointer transition-colors"
                   >
                     <option value="newness">Sort by newness</option>
                     <option value="name-asc">Sort by name: A to Z</option>
                     <option value="name-desc">Sort by name: Z to A</option>
                   </select>
-                  <ChevronDown className="w-3.5 h-3.5 text-stone-500 absolute right-2.5 top-2.5 pointer-events-none" />
+                  <ChevronDown className="w-3.5 h-3.5 text-stone-600 absolute right-2.5 top-2.5 pointer-events-none" aria-hidden="true" />
                 </div>
               </div>
             </div>
 
             {/* Responsive 4-Column Product Grid */}
             {loading ? (
-              <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 min-[1380px]:grid-cols-4 gap-3.5 sm:gap-4 md:gap-5 lg:gap-6 animate-pulse">
+              <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 min-[1380px]:grid-cols-4 gap-3.5 sm:gap-4 md:gap-5 lg:gap-6">
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
                   <div key={i} className="space-y-2.5">
                     <div className="bg-stone-200 aspect-[3/4] w-full" />
@@ -633,9 +662,9 @@ export const CatalogueView: React.FC<CatalogueViewProps> = ({
                 <div className="inline-block px-3 py-1 bg-stone-100 text-stone-600 text-[11px] font-semibold uppercase tracking-widest mb-3">
                   0 Products Listed
                 </div>
-                <h3 className="text-xl sm:text-2xl font-serif font-bold text-stone-900 tracking-wide mb-3">
+                <h2 className="text-xl sm:text-2xl font-serif font-bold text-stone-900 tracking-wide mb-3">
                   {pageTitle} Collection
-                </h3>
+                </h2>
                 <p className="text-stone-600 text-sm leading-relaxed max-w-lg mx-auto mb-6">
                   Our exclusive {pageTitle.toLowerCase()} catalogue is currently in loom scheduling and yarn preparation. Wholesale bulk orders, customized weaving specs, and swatch cards are available directly from our mills.
                 </p>
@@ -673,16 +702,17 @@ export const CatalogueView: React.FC<CatalogueViewProps> = ({
 
             {/* Bottom Pagination Controls */}
             {totalPages > 1 && (
-              <div className="pt-8 pb-4 border-t border-stone-200 flex items-center justify-end gap-2 text-xs">
+              <nav aria-label="Pagination" className="pt-8 pb-4 border-t border-stone-200 flex items-center justify-end gap-1.5 text-xs">
                 {/* Prev Button */}
                 <button
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
-                  className="p-1.5 text-stone-400 hover:text-stone-900 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                  aria-label="Previous page"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center text-stone-600 hover:text-stone-900 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                   title="Previous Page"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                 </button>
 
                 {/* Page Number Buttons */}
@@ -696,10 +726,12 @@ export const CatalogueView: React.FC<CatalogueViewProps> = ({
                         setCurrentPage(pg);
                         window.scrollTo({ top: 120, behavior: 'smooth' });
                       }}
-                      className={`w-7 h-7 flex items-center justify-center font-medium cursor-pointer transition-colors ${
+                      aria-label={`Page ${pg}`}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`min-w-[40px] min-h-[40px] flex items-center justify-center font-medium cursor-pointer transition-colors ${
                         isActive
                           ? 'text-stone-950 font-bold border-b-2 border-stone-900'
-                          : 'text-stone-500 hover:text-stone-900'
+                          : 'text-stone-600 hover:text-stone-900'
                       }`}
                     >
                       {pg}
@@ -712,14 +744,15 @@ export const CatalogueView: React.FC<CatalogueViewProps> = ({
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={currentPage === totalPages}
-                  className="p-1.5 text-stone-400 hover:text-stone-900 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                  aria-label="Next page"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center text-stone-600 hover:text-stone-900 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                   title="Next Page"
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
                 </button>
-              </div>
+              </nav>
             )}
-          </main>
+          </div>
         </div>
       </div>
     </div>

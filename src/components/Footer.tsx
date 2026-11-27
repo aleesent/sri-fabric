@@ -43,11 +43,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 href="https://instagram.com"
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-full border border-white/10 text-stone-300 hover:text-[#dfb15b] hover:border-[#dfb15b]/60 hover:bg-[#dfb15b]/10 flex items-center justify-center transition-all duration-300"
+                className="w-11 h-11 rounded-full border border-white/15 text-stone-300 hover:text-[#dfb15b] hover:border-[#dfb15b]/60 hover:bg-[#dfb15b]/10 flex items-center justify-center transition-colors duration-300"
                 title="Instagram"
-                aria-label="Instagram"
+                aria-label="Follow SRI FABRIC on Instagram"
               >
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                   <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
                 </svg>
               </a>
@@ -55,11 +55,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 href="https://facebook.com"
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-full border border-white/10 text-stone-300 hover:text-[#dfb15b] hover:border-[#dfb15b]/60 hover:bg-[#dfb15b]/10 flex items-center justify-center transition-all duration-300"
+                className="w-11 h-11 rounded-full border border-white/15 text-stone-300 hover:text-[#dfb15b] hover:border-[#dfb15b]/60 hover:bg-[#dfb15b]/10 flex items-center justify-center transition-colors duration-300"
                 title="Facebook"
-                aria-label="Facebook"
+                aria-label="Follow SRI FABRIC on Facebook"
               >
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                   <path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/>
                 </svg>
               </a>
@@ -67,11 +67,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 href="https://www.linkedin.com/company/sri-fabrics/"
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-full border border-white/10 text-stone-300 hover:text-[#dfb15b] hover:border-[#dfb15b]/60 hover:bg-[#dfb15b]/10 flex items-center justify-center transition-all duration-300"
+                className="w-11 h-11 rounded-full border border-white/15 text-stone-300 hover:text-[#dfb15b] hover:border-[#dfb15b]/60 hover:bg-[#dfb15b]/10 flex items-center justify-center transition-colors duration-300"
                 title="LinkedIn - SRI FABRICS"
-                aria-label="LinkedIn - SRI FABRICS"
+                aria-label="Follow SRI FABRIC on LinkedIn"
               >
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                   <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
                 </svg>
               </a>
@@ -79,11 +79,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 href="https://pinterest.com"
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-full border border-white/10 text-stone-300 hover:text-[#dfb15b] hover:border-[#dfb15b]/60 hover:bg-[#dfb15b]/10 flex items-center justify-center transition-all duration-300"
+                className="w-11 h-11 rounded-full border border-white/15 text-stone-300 hover:text-[#dfb15b] hover:border-[#dfb15b]/60 hover:bg-[#dfb15b]/10 flex items-center justify-center transition-colors duration-300"
                 title="Pinterest"
-                aria-label="Pinterest"
+                aria-label="Follow SRI FABRIC on Pinterest"
               >
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                   <path d="M12 0c-6.627 0-12 5.372-12 12 0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738.098.119.112.224.083.345-.09.375-.291 1.199-.334 1.357-.057.241-.188.291-.437.175-1.639-.762-2.665-3.155-2.665-5.078 0-4.137 3.007-7.935 8.675-7.935 4.557 0 8.1 3.248 8.1 7.591 0 4.529-2.855 8.175-6.818 8.175-1.332 0-2.585-.693-3.013-1.509l-.821 3.131c-.297 1.137-1.103 2.561-1.644 3.435 1.224.377 2.529.58 3.882.58 6.627 0 12-5.373 12-12 0-6.628-5.373-12-12-12z"/>
                 </svg>
               </a>
@@ -92,115 +92,181 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
           {/* Column 2: Collections (2 cols on lg) */}
           <div className="lg:col-span-2 space-y-4">
-            <h4 className="text-[#dfb15b] font-serif text-xs tracking-[0.2em] uppercase font-semibold">
+            <p className="text-[#dfb15b] font-serif text-xs tracking-[0.2em] uppercase font-semibold">
               Collections
-            </h4>
-            <ul className="space-y-2.5 text-xs text-stone-400">
+            </p>
+            <ul className="space-y-1.5 text-xs text-stone-300">
               <li>
-                <button
-                  onClick={() => onNavigate('/sarees')}
-                  className="hover:text-white transition-colors duration-200 text-left"
+                <a
+                  href="/sarees"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                      e.preventDefault();
+                      onNavigate('/sarees');
+                    }
+                  }}
+                  className="hover:text-white transition-colors duration-200 inline-block"
                 >
                   Sarees Catalogue
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('/fabrics')}
-                  className="hover:text-white transition-colors duration-200 text-left"
+                <a
+                  href="/fabrics"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                      e.preventDefault();
+                      onNavigate('/fabrics');
+                    }
+                  }}
+                  className="hover:text-white transition-colors duration-200 inline-block"
                 >
                   Fabrics Studio
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('/top-dupatta')}
-                  className="hover:text-white transition-colors duration-200 text-left"
+                <a
+                  href="/top-dupatta"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                      e.preventDefault();
+                      onNavigate('/top-dupatta');
+                    }
+                  }}
+                  className="hover:text-white transition-colors duration-200 inline-block"
                 >
-                  Top & Dupatta Sets
-                </button>
+                  Top &amp; Dupatta Sets
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('/sarees?category=dola-silk')}
-                  className="hover:text-white transition-colors duration-200 text-left"
+                <a
+                  href="/sarees?category=dola-silk"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                      e.preventDefault();
+                      onNavigate('/sarees?category=dola-silk');
+                    }
+                  }}
+                  className="hover:text-white transition-colors duration-200 inline-block"
                 >
                   Dola Silk Weaves
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('/sarees?category=organza')}
-                  className="hover:text-white transition-colors duration-200 text-left"
+                <a
+                  href="/sarees?category=organza"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                      e.preventDefault();
+                      onNavigate('/sarees?category=organza');
+                    }
+                  }}
+                  className="hover:text-white transition-colors duration-200 inline-block"
                 >
-                  Organza & Tissue
-                </button>
+                  Organza &amp; Tissue
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('/sarees?category=jacquard')}
-                  className="hover:text-white transition-colors duration-200 text-left"
+                <a
+                  href="/sarees?category=jacquard"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                      e.preventDefault();
+                      onNavigate('/sarees?category=jacquard');
+                    }
+                  }}
+                  className="hover:text-white transition-colors duration-200 inline-block"
                 >
-                  Jacquard & Brocades
-                </button>
+                  Jacquard &amp; Brocades
+                </a>
               </li>
             </ul>
           </div>
 
           {/* Column 3: The Mill (2 cols on lg) */}
           <div className="lg:col-span-2 space-y-4">
-            <h4 className="text-[#dfb15b] font-serif text-xs tracking-[0.2em] uppercase font-semibold">
-              The Mill
-            </h4>
-            <ul className="space-y-2.5 text-xs text-stone-400">
+            <p className="text-[#dfb15b] font-serif text-xs tracking-[0.2em] uppercase font-semibold">
+              Company
+            </p>
+            <ul className="space-y-1.5 text-xs text-stone-300">
               <li>
-                <button
-                  onClick={() => onNavigate('/about')}
-                  className="hover:text-white transition-colors duration-200 text-left"
+                <a
+                  href="/about"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                      e.preventDefault();
+                      onNavigate('/about');
+                    }
+                  }}
+                  className="hover:text-white transition-colors duration-200 inline-block"
                 >
-                  Our Heritage
-                </button>
+                  About Us
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('/manufacturing')}
-                  className="hover:text-white transition-colors duration-200 text-left"
+                <a
+                  href="/manufacturing"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                      e.preventDefault();
+                      onNavigate('/manufacturing');
+                    }
+                  }}
+                  className="hover:text-white transition-colors duration-200 inline-block"
                 >
-                  Looms & Technology
-                </button>
+                  Manufacturing &amp; Production
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('/manufacturing')}
-                  className="hover:text-white transition-colors duration-200 text-left"
+                <a
+                  href="/collections"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                      e.preventDefault();
+                      onNavigate('/collections');
+                    }
+                  }}
+                  className="hover:text-white transition-colors duration-200 inline-block"
                 >
-                  Quality Assurance
-                </button>
+                  Collections
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('/about')}
-                  className="hover:text-white transition-colors duration-200 text-left"
+                <a
+                  href="/blog"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                      e.preventDefault();
+                      onNavigate('/blog');
+                    }
+                  }}
+                  className="hover:text-white transition-colors duration-200 inline-block"
                 >
-                  Sustainable Practices
-                </button>
+                  Insights &amp; Guides
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('/contact')}
-                  className="hover:text-white transition-colors duration-200 text-left"
+                <a
+                  href="/contact"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                      e.preventDefault();
+                      onNavigate('/contact');
+                    }
+                  }}
+                  className="hover:text-white transition-colors duration-200 inline-block"
                 >
-                  Sample Swatches
-                </button>
+                  Contact &amp; Swatches
+                </a>
               </li>
             </ul>
           </div>
 
           {/* Column 4: Advisory & Contact (3 cols on lg) */}
           <div className="lg:col-span-3 space-y-4">
-            <h4 className="text-[#dfb15b] font-serif text-xs tracking-[0.2em] uppercase font-semibold">
+            <p className="text-[#dfb15b] font-serif text-xs tracking-[0.2em] uppercase font-semibold">
               Client Advisory
-            </h4>
+            </p>
             <div className="space-y-3 text-xs text-stone-300">
               <a
                 href="tel:+919875198837"
@@ -256,10 +322,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         {/* B2B Wholesale Sourcing Hubs & Regional Distribution Grid */}
         <div className="py-10 border-b border-white/5 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h4 className="text-[#dfb15b] font-serif text-xs tracking-[0.25em] uppercase font-semibold">
+            <p className="text-[#dfb15b] font-serif text-xs tracking-[0.25em] uppercase font-semibold">
               B2B Wholesale Textile Sourcing Hubs
-            </h4>
-            <span className="text-[11px] text-stone-400">
+            </p>
+            <span className="text-[11px] text-stone-300">
               Direct Mill Supply Across India & Export Consignments
             </span>
           </div>
@@ -329,47 +395,32 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <div className="text-[10px] text-stone-400">Bulk Sourcing</div>
             </button>
           </div>
-
-          {/* Core SEO Keyword Link Row */}
-          <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] text-stone-400">
-            <span className="text-stone-300 font-medium">Popular Wholesale Searches:</span>
-            <button onClick={() => onNavigate('/sarees')} className="hover:text-[#dfb15b] transition-colors">Wholesale Sarees Surat</button>
-            <span className="text-white/10">|</span>
-            <button onClick={() => onNavigate('/fabrics')} className="hover:text-[#dfb15b] transition-colors">Digital Printed Fabrics</button>
-            <span className="text-white/10">|</span>
-            <button onClick={() => onNavigate('/top-dupatta')} className="hover:text-[#dfb15b] transition-colors">Kurti & Suit Fabrics</button>
-            <span className="text-white/10">|</span>
-            <button onClick={() => onNavigate('/manufacturing')} className="hover:text-[#dfb15b] transition-colors">Rapier & Jacquard Looms</button>
-            <span className="text-white/10">|</span>
-            <button onClick={() => onNavigate('/global-reach')} className="hover:text-[#dfb15b] transition-colors">Textile Exports</button>
-            <span className="text-white/10">|</span>
-            <button onClick={() => onNavigate('/blog')} className="hover:text-[#dfb15b] transition-colors">Textile Insights & Guides</button>
-          </div>
         </div>
 
         {/* Bottom Legal & Identity Bar */}
-        <div className="pt-8 flex flex-col md:flex-row items-center justify-between text-[11px] text-stone-500 gap-4">
+        <div className="pt-8 flex flex-col md:flex-row items-center justify-between text-[11px] text-stone-300 gap-4">
           <p>© {new Date().getFullYear()} SRI Fabrics. All rights reserved.</p>
 
-          <p className="hidden md:block text-stone-600 tracking-wider uppercase text-[10px]">
+          <p className="hidden md:block text-stone-400 tracking-wider uppercase text-[10px]">
             Fabrics For A Brighter Tomorrow
           </p>
 
-          <div className="flex items-center gap-4 sm:gap-6 text-stone-400">
+          <div className="flex items-center gap-4 sm:gap-6 text-stone-300">
             <button
+              type="button"
               onClick={() => onNavigate('/contact')}
-              className="hover:text-stone-200 transition-colors"
+              className="py-2 hover:text-white transition-colors cursor-pointer"
             >
               Privacy Policy
             </button>
-            <span className="text-stone-700">·</span>
+            <span aria-hidden="true" className="text-stone-500">·</span>
             <button
+              type="button"
               onClick={() => onNavigate('/contact')}
-              className="hover:text-stone-200 transition-colors"
+              className="py-2 hover:text-white transition-colors cursor-pointer"
             >
               Terms of Supply
             </button>
-
           </div>
         </div>
       </div>

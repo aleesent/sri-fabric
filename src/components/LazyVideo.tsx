@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Volume2, VolumeX, Maximize2, Play, Pause } from 'lucide-react';
+import {
+  claimActiveVideo,
+  getResponsiveImageConfig,
+  optimizeCloudinaryVideoUrl,
+  releaseActiveVideo,
+} from '../utils/mediaOptimization.ts';
 
 export interface LazyVideoProps extends React.VideoHTMLAttributes<HTMLVideoElement> {
   src: string;
@@ -36,14 +42,17 @@ export const LazyVideo: React.FC<LazyVideoProps> = ({
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [isMuted, setIsMuted] = useState(muted);
-  const [isPlaying, setIsPlaying] = useState(autoPlay);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [showPlayPulse, setShowPlayPulse] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
+  const optimizedSrc = optimizeCloudinaryVideoUrl(src);
+
   // Check if poster is a valid image URL rather than an MP4 file
   const isValidImagePoster =
     poster && !poster.endsWith('.mp4') && !poster.includes('.mp4') && !poster.includes('/video/');
+  const responsivePoster = isValidImagePoster ? getResponsiveImageConfig(poster) : undefined;
 
   useEffect(() => {
     const el = containerRef.current;
@@ -57,10 +66,11 @@ export const LazyVideo: React.FC<LazyVideoProps> = ({
     const observer = new IntersectionObserver(
       (entries) => {
         const [entry] = entries;
+        const video = videoRef.current;
         if (entry.isIntersecting) {
           setShouldLoadVideo(true);
-          const video = videoRef.current;
           if (video && autoPlay) {
+            claimActiveVideo(video);
             video.muted = isMuted;
             video.defaultMuted = isMuted;
             const p = video.play();
@@ -73,22 +83,25 @@ export const LazyVideo: React.FC<LazyVideoProps> = ({
             }
           }
         } else {
-          // Pause when far out of view to save battery & system resources
-          const video = videoRef.current;
+          // Pause strictly when outside viewport to save bandwidth & CPU
           if (video && !video.paused) {
             video.pause();
+            releaseActiveVideo(video);
             setIsPlaying(false);
           }
         }
       },
       {
-        rootMargin: '350px 0px', // Buffer 350px before entering viewport
-        threshold: 0.05,
+        rootMargin: '120px 0px',
+        threshold: 0.15,
       }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      releaseActiveVideo(videoRef.current);
+    };
   }, [autoPlay, isMuted]);
 
   const toggleSound = (e: React.MouseEvent) => {
@@ -101,6 +114,7 @@ export const LazyVideo: React.FC<LazyVideoProps> = ({
     if (!nextMuted) {
       video.volume = 1;
       if (video.paused) {
+        claimActiveVideo(video);
         video.play().then(() => setIsPlaying(true)).catch(() => {});
       }
     }
@@ -110,13 +124,18 @@ export const LazyVideo: React.FC<LazyVideoProps> = ({
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
-      video.play().then(() => {
-        setIsPlaying(true);
-        setShowPlayPulse(true);
-        setTimeout(() => setShowPlayPulse(false), 600);
-      }).catch(() => {});
+      claimActiveVideo(video);
+      video
+        .play()
+        .then(() => {
+          setIsPlaying(true);
+          setShowPlayPulse(true);
+          setTimeout(() => setShowPlayPulse(false), 600);
+        })
+        .catch(() => {});
     } else {
       video.pause();
+      releaseActiveVideo(video);
       setIsPlaying(false);
       setShowPlayPulse(true);
       setTimeout(() => setShowPlayPulse(false), 600);
@@ -145,11 +164,15 @@ export const LazyVideo: React.FC<LazyVideoProps> = ({
       } ${containerClassName}`}
       style={aspectRatio ? { aspectRatio } : undefined}
     >
-      {/* Crisp Zero-CLS Poster Image */}
-      {isValidImagePoster && (
+      {/* Crisp Lightweight Responsive WebP Poster Image */}
+      {isValidImagePoster && responsivePoster?.src && (
         <img
-          src={poster}
-          alt="Video Preview"
+          src={responsivePoster.src}
+          srcSet={responsivePoster.srcSet}
+          sizes={responsivePoster.sizes}
+          alt={badgeText ? `${badgeText} video preview` : 'SRI FABRIC manufacturing video preview'}
+          width={640}
+          height={360}
           loading="lazy"
           decoding="async"
           className={`absolute inset-0 w-full h-full ${fitClass} transition-opacity duration-500 ease-out z-0 pointer-events-none ${
@@ -158,26 +181,30 @@ export const LazyVideo: React.FC<LazyVideoProps> = ({
         />
       )}
 
-      {/* Lazy Video Stream */}
+      {/* Lazy Video Stream with Cloudinary f_auto,q_auto and preload="none" */}
       {shouldLoadVideo && !hasError && (
         <video
           ref={videoRef}
-          src={src}
-          poster={isValidImagePoster ? poster : undefined}
+          src={optimizedSrc}
+          poster={responsivePoster?.src || (isValidImagePoster ? poster : undefined)}
           autoPlay={autoPlay}
           muted={isMuted}
           loop={loop}
           playsInline={playsInline}
-          preload="metadata"
+          preload="none"
           onLoadedData={() => {
             setIsVideoReady(true);
             if (onLoaded) onLoaded();
           }}
           onPlaying={() => {
+            claimActiveVideo(videoRef.current);
             setIsVideoReady(true);
             setIsPlaying(true);
           }}
-          onPause={() => setIsPlaying(false)}
+          onPause={() => {
+            releaseActiveVideo(videoRef.current);
+            setIsPlaying(false);
+          }}
           onError={() => setHasError(true)}
           className={`w-full h-full ${fitClass} transition-opacity duration-500 ease-out ${
             isVideoReady ? 'opacity-100' : 'opacity-0'
@@ -204,41 +231,43 @@ export const LazyVideo: React.FC<LazyVideoProps> = ({
 
       {/* Optional Top Badge */}
       {badgeText && (
-        <div className="absolute top-3 left-3 z-20 pointer-events-none flex items-center gap-2 px-3 py-1 bg-black/60 backdrop-blur-xs rounded-full border border-white/15">
-          <span className="w-2 h-2 rounded-full bg-[#dfb15b] animate-pulse" />
-          <span className="text-[10px] tracking-wider font-semibold uppercase text-stone-200">
+        <div className="absolute top-3 left-3 z-20 pointer-events-none flex items-center gap-2 px-3 py-1 bg-black/65 backdrop-blur-xs rounded-full border border-white/15">
+          <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#dfb15b]" />
+          <span className="text-[10px] tracking-wider font-semibold uppercase text-stone-100">
             {badgeText}
           </span>
         </div>
       )}
 
-      {/* Interactive Controls Bar (Bottom) */}
+      {/* Interactive Controls Bar (Bottom) with 44x44px accessible touch targets */}
       {showControls && (
-        <div className="absolute bottom-3 right-3 z-20 flex items-center gap-2">
-          {/* Sound Mute / Unmute Button */}
+        <div className="absolute bottom-2 right-2 z-20 flex items-center gap-1">
           <button
             type="button"
             onClick={toggleSound}
             aria-label={isMuted ? 'Unmute video audio' : 'Mute video audio'}
-            className="w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 text-white/90 hover:text-[#dfb15b] backdrop-blur-xs flex items-center justify-center border border-white/20 transition-all shadow-md cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dfb15b] rounded-full"
             title={isMuted ? 'Unmute' : 'Mute'}
           >
-            {isMuted ? (
-              <VolumeX className="w-4 h-4 text-white/80" />
-            ) : (
-              <Volume2 className="w-4 h-4 text-[#dfb15b]" />
-            )}
+            <span className="w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 text-white/90 hover:text-[#dfb15b] backdrop-blur-xs flex items-center justify-center border border-white/20 transition-colors shadow-md">
+              {isMuted ? (
+                <VolumeX className="w-4 h-4 text-white/90" />
+              ) : (
+                <Volume2 className="w-4 h-4 text-[#dfb15b]" />
+              )}
+            </span>
           </button>
 
-          {/* Fullscreen Button */}
           <button
             type="button"
             onClick={toggleFullscreen}
-            aria-label="Toggle Fullscreen"
-            className="w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 text-white/90 hover:text-[#dfb15b] backdrop-blur-xs flex items-center justify-center border border-white/20 transition-all shadow-md cursor-pointer"
+            aria-label="Toggle fullscreen video"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dfb15b] rounded-full"
             title="Fullscreen"
           >
-            <Maximize2 className="w-4 h-4 text-white/80" />
+            <span className="w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 text-white/90 hover:text-[#dfb15b] backdrop-blur-xs flex items-center justify-center border border-white/20 transition-colors shadow-md">
+              <Maximize2 className="w-4 h-4 text-white/90" />
+            </span>
           </button>
         </div>
       )}

@@ -225,15 +225,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
     const handleStorage = (e: StorageEvent) => {
       if (e.key === 'sri_store_updated') fetchAllHomeData(true);
     };
+    const handleFocus = () => fetchAllHomeData(false);
 
     window.addEventListener('store-data-updated', handleStoreUpdate);
     window.addEventListener('storage', handleStorage);
-    window.addEventListener('focus', () => fetchAllHomeData(false));
+    window.addEventListener('focus', handleFocus);
 
     return () => {
       window.removeEventListener('store-data-updated', handleStoreUpdate);
       window.removeEventListener('storage', handleStorage);
-      window.removeEventListener('focus', () => fetchAllHomeData(false));
+      window.removeEventListener('focus', handleFocus);
     };
   }, []);
 
@@ -268,6 +269,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   return (
     <div className="space-y-0">
+      <h1 className="sr-only">SRI FABRIC – Wholesale Fabrics &amp; Sarees Supplier in Surat</h1>
+
       {/* ============================================================ */}
       {/* 1. HERO SECTION (100% pure visual banner, no text, no buttons, clickable redirect) */}
       {/* ============================================================ */}
@@ -282,7 +285,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* ============================================================ */}
       {/* 2. TRUST / USP STRIP (Exact recreation of reference image)    */}
       {/* ============================================================ */}
-      <section className="bg-[#FAF6EE] py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-b border-[#EAE4D7]">
+      <section aria-labelledby="trust-strip-heading" className="bg-[#FAF6EE] py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-b border-[#EAE4D7]">
+        <h2 id="trust-strip-heading" className="sr-only">Our Textile Standards</h2>
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-8 sm:gap-y-10 lg:gap-0">
             {/* 1. PREMIUM QUALITY (Row 1, Col 1) */}
@@ -447,21 +451,33 @@ export const HomeView: React.FC<HomeViewProps> = ({
               ? [1, 2, 3, 4, 5, 6].map((i) => (
                   <div
                     key={i}
-                    className="aspect-[9/16] w-full rounded-lg bg-white/5 animate-pulse border border-white/10"
+                    className="aspect-[9/16] w-full rounded-lg bg-white/5 border border-white/10"
                   />
                 ))
               : randomPremiumFabrics.map((fabric) => (
-                  <div
+                  <article
                     key={fabric.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View ${fabric.name}`}
                     onClick={() => onViewFabric(fabric.slug)}
-                    className="group relative cursor-pointer overflow-hidden rounded-lg bg-[#20050c] border border-[#dfb15b]/25 hover:border-[#dfb15b] transition-all duration-300 shadow-xl"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onViewFabric(fabric.slug);
+                      }
+                    }}
+                    className="group relative cursor-pointer overflow-hidden rounded-lg bg-[#20050c] border border-[#dfb15b]/25 hover:border-[#dfb15b] transition-colors duration-300 shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dfb15b]"
                   >
                     {/* 9:16 Portrait Card */}
                     <div className="relative aspect-[9/16] w-full overflow-hidden bg-black/40">
                       <LazyImage
                         src={fabric.primaryImageUrl}
                         alt={fabric.name}
-                        fallbackSrc="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80"
+                        width={240}
+                        height={426}
+                        sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 210px"
+                        fallbackSrc="/slides/hero-fabrics-home.jpg"
                         className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
                         containerClassName="w-full h-full"
                       />
@@ -476,7 +492,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         </h3>
                       </div>
                     </div>
-                  </div>
+                  </article>
                 ))}
           </div>
         </div>
@@ -541,8 +557,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <CheckCircle2 className="w-4 h-4 text-[#4a1122]" />
                 </div>
                 <div>
-                  <h4 className="font-serif font-bold text-stone-900 text-sm">Wide Range of Fabrics</h4>
-                  <p className="text-xs text-stone-500">From classic handloom brocades to contemporary high-twist micro-crepes.</p>
+                  <h3 className="font-serif font-bold text-stone-900 text-sm">Wide Range of Fabrics</h3>
+                  <p className="text-xs text-stone-600">From classic handloom brocades to contemporary high-twist micro-crepes.</p>
                 </div>
               </div>
 
@@ -551,8 +567,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <CheckCircle2 className="w-4 h-4 text-[#4a1122]" />
                 </div>
                 <div>
-                  <h4 className="font-serif font-bold text-stone-900 text-sm">Expert Craftsmanship</h4>
-                  <p className="text-xs text-stone-500">Supervised by multi-generational master weavers and textile engineers.</p>
+                  <h3 className="font-serif font-bold text-stone-900 text-sm">Expert Craftsmanship</h3>
+                  <p className="text-xs text-stone-600">Supervised by multi-generational master weavers and textile engineers.</p>
                 </div>
               </div>
 
@@ -561,8 +577,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <CheckCircle2 className="w-4 h-4 text-[#4a1122]" />
                 </div>
                 <div>
-                  <h4 className="font-serif font-bold text-stone-900 text-sm">On-Time Global Delivery</h4>
-                  <p className="text-xs text-stone-500">Direct courier and container shipments trusted by international garment exporters.</p>
+                  <h3 className="font-serif font-bold text-stone-900 text-sm">On-Time Global Delivery</h3>
+                  <p className="text-xs text-stone-600">Direct courier and container shipments trusted by international garment exporters.</p>
                 </div>
               </div>
             </div>
@@ -686,43 +702,53 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {/* Client info */}
           <div className="flex flex-col items-center gap-2 pt-2">
             <div className="text-center">
-              <h4 className="font-serif font-semibold text-lg sm:text-xl text-[#dfb15b] tracking-wide">
+              <p className="font-serif font-semibold text-lg sm:text-xl text-[#dfb15b] tracking-wide">
                 {activeTestimonial.clientName}
-              </h4>
+              </p>
             </div>
 
             {/* Stars */}
-            <div className="flex items-center gap-1 text-[#dfb15b]">
+            <div className="flex items-center gap-1 text-[#dfb15b]" aria-label={`Rated ${activeTestimonial.rating || 5} out of 5 stars`}>
               {[...Array(activeTestimonial.rating || 5)].map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-current" />
+                <Star key={i} aria-hidden="true" className="w-4 h-4 fill-current" />
               ))}
             </div>
           </div>
 
           {/* Testimonial Controls */}
           {testimonials.length > 1 && (
-            <div className="flex items-center justify-center gap-4 text-[#dfb15b] pt-4">
+            <div className="flex items-center justify-center gap-2 text-[#dfb15b] pt-4">
               <button
+                type="button"
                 onClick={() => setCurrentTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length)}
-                className="p-1 hover:text-white transition-colors"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-white transition-colors cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dfb15b]"
                 aria-label="Previous testimonial"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center">
                 {testimonials.map((_, i) => (
                   <button
                     key={i}
+                    type="button"
                     onClick={() => setCurrentTestimonial(i)}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      i === currentTestimonial ? 'w-5 bg-[#dfb15b]' : 'w-2 bg-white/40'
-                    }`}
-                  />
+                    aria-label={`Go to testimonial ${i + 1} of ${testimonials.length}`}
+                    aria-current={i === currentTestimonial ? 'true' : undefined}
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dfb15b]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`block h-2 rounded-full transition-colors duration-300 ${
+                        i === currentTestimonial ? 'w-5 bg-[#dfb15b]' : 'w-2 bg-white/45'
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
               <button
+                type="button"
                 onClick={() => setCurrentTestimonial((prev) => (prev + 1) % testimonials.length)}
-                className="p-1 hover:text-white transition-colors"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-white transition-colors cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dfb15b]"
                 aria-label="Next testimonial"
               >
                 <ChevronRight className="w-5 h-5" />
@@ -758,10 +784,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
           <div className={`grid grid-cols-1 ${blogPosts.length <= 2 ? 'md:grid-cols-2 gap-8' : 'sm:grid-cols-2 lg:grid-cols-4 gap-6'} w-full`}>
             {blogPosts.map((post) => (
-              <div
+              <article
                 key={post.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`Read article: ${post.title}`}
                 onClick={() => onNavigate(`/blog/${post.slug}`)}
-                className="group bg-[#faf7f2] rounded-2xl overflow-hidden border border-stone-200/90 hover:border-[#dfb15b] shadow-xs hover:shadow-lg transition-all duration-300 cursor-pointer flex flex-col justify-between"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onNavigate(`/blog/${post.slug}`);
+                  }
+                }}
+                className="group bg-[#faf7f2] rounded-2xl overflow-hidden border border-stone-200/90 hover:border-[#dfb15b] shadow-xs hover:shadow-lg transition-colors duration-300 cursor-pointer flex flex-col justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a1122]"
               >
                 <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#24060d]">
                   <LazyImage
@@ -769,6 +804,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     alt={post.title}
                     width={480}
                     height={270}
+                    sizes="(max-width: 768px) 100vw, 480px"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                     containerClassName="w-full h-full"
                   />
@@ -779,9 +815,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
                 <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-xs text-stone-500 font-semibold uppercase tracking-wider">
+                    <div className="flex items-center gap-2 text-xs text-stone-600 font-semibold uppercase tracking-wider">
                       <span>{post.author || 'SRI FABRIC'}</span>
-                      <span aria-hidden="true" className="text-stone-300">·</span>
+                      <span aria-hidden="true" className="text-stone-400">·</span>
                       <span>7 MIN READ</span>
                     </div>
 
@@ -798,7 +834,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
@@ -886,32 +922,36 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
               <button
+                type="button"
                 onClick={() => onNavigate('/fabric-wholesale-surat')}
-                className="p-3 text-left bg-[#FAF7F2] rounded-xl hover:bg-[#4a1122] hover:text-[#f7eedf] transition-all group border border-stone-200"
+                className="p-3 text-left bg-[#FAF7F2] rounded-xl hover:bg-[#4a1122] hover:text-[#f7eedf] transition-colors group border border-stone-200 cursor-pointer"
               >
                 <div className="text-xs font-bold text-[#4a1122] group-hover:text-white">Surat Head Mill</div>
-                <div className="text-[11px] text-stone-500 group-hover:text-stone-300">Ring Road Market Hub</div>
+                <div className="text-[11px] text-stone-600 group-hover:text-stone-200">Ring Road Market Hub</div>
               </button>
               <button
+                type="button"
                 onClick={() => onNavigate('/wholesale-fabric-mumbai')}
-                className="p-3 text-left bg-[#FAF7F2] rounded-xl hover:bg-[#4a1122] hover:text-[#f7eedf] transition-all group border border-stone-200"
+                className="p-3 text-left bg-[#FAF7F2] rounded-xl hover:bg-[#4a1122] hover:text-[#f7eedf] transition-colors group border border-stone-200 cursor-pointer"
               >
                 <div className="text-xs font-bold text-[#4a1122] group-hover:text-white">Mumbai Couture</div>
-                <div className="text-[11px] text-stone-500 group-hover:text-stone-300">24-Hr Express Dispatch</div>
+                <div className="text-[11px] text-stone-600 group-hover:text-stone-200">24-Hr Express Dispatch</div>
               </button>
               <button
+                type="button"
                 onClick={() => onNavigate('/b2b-textile-delhi')}
-                className="p-3 text-left bg-[#FAF7F2] rounded-xl hover:bg-[#4a1122] hover:text-[#f7eedf] transition-all group border border-stone-200"
+                className="p-3 text-left bg-[#FAF7F2] rounded-xl hover:bg-[#4a1122] hover:text-[#f7eedf] transition-colors group border border-stone-200 cursor-pointer"
               >
                 <div className="text-xs font-bold text-[#4a1122] group-hover:text-white">Delhi NCR Boutiques</div>
-                <div className="text-[11px] text-stone-500 group-hover:text-stone-300">Chandni Chowk & Okhla</div>
+                <div className="text-[11px] text-stone-600 group-hover:text-stone-200">Chandni Chowk & Okhla</div>
               </button>
               <button
+                type="button"
                 onClick={() => onNavigate('/wholesale-fabric-jaipur')}
-                className="p-3 text-left bg-[#FAF7F2] rounded-xl hover:bg-[#4a1122] hover:text-[#f7eedf] transition-all group border border-stone-200"
+                className="p-3 text-left bg-[#FAF7F2] rounded-xl hover:bg-[#4a1122] hover:text-[#f7eedf] transition-colors group border border-stone-200 cursor-pointer"
               >
                 <div className="text-xs font-bold text-[#4a1122] group-hover:text-white">Jaipur Ethnic Wear</div>
-                <div className="text-[11px] text-stone-500 group-hover:text-stone-300">Block & Festive Bases</div>
+                <div className="text-[11px] text-stone-600 group-hover:text-stone-200">Block & Festive Bases</div>
               </button>
             </div>
           </div>
@@ -979,10 +1019,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <input
               type="email"
               required
+              aria-label="Business email address"
               value={newsletterEmail}
               onChange={(e) => setNewsletterEmail(e.target.value)}
               placeholder="Enter your business email address"
-              className="flex-1 bg-white text-stone-900 placeholder-stone-400 px-4 py-3 rounded text-xs focus:outline-none focus:ring-2 focus:ring-[#dfb15b]"
+              className="flex-1 bg-white text-stone-900 placeholder-stone-500 px-4 py-3 rounded text-xs focus:outline-none focus:ring-2 focus:ring-[#dfb15b]"
             />
             <button
               type="submit"
@@ -1050,7 +1091,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <Phone className="w-4 h-4 text-[#dfb15b]" />
               </div>
               <div className="text-xs">
-                <p className="text-white/60">Call / WhatsApp</p>
+                <p className="text-white/75">Call / WhatsApp</p>
                 <a href="tel:+919875198837" className="font-semibold text-white hover:text-[#dfb15b] transition-colors">
                   +91 98751 98837
                 </a>
@@ -1062,7 +1103,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <Mail className="w-4 h-4 text-[#dfb15b]" />
               </div>
               <div className="text-xs">
-                <p className="text-white/60">Email Us</p>
+                <p className="text-white/75">Email Us</p>
                 <p className="font-semibold text-white break-all">info@srifabrics.com</p>
               </div>
             </div>
@@ -1072,7 +1113,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <MapPin className="w-4 h-4 text-[#dfb15b]" />
               </div>
               <div className="text-xs">
-                <p className="text-white/60">Visit Mill</p>
+                <p className="text-white/75">Visit Mill</p>
                 <p className="font-semibold text-white">Surat, Gujarat, India</p>
               </div>
             </div>
@@ -1082,11 +1123,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* Video Modal */}
       {isVideoModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div role="dialog" aria-modal="true" aria-labelledby="mill-video-modal-title" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
           <div className="relative w-full max-w-3xl bg-[#1c050d] rounded-xl overflow-hidden border border-[#dfb15b]/50 shadow-2xl p-6">
             <div className="flex items-center justify-between pb-4 border-b border-white/10 text-white">
-              <h3 className="font-serif text-lg font-bold text-[#dfb15b]">SRI Fabrics Manufacturing Floor Film</h3>
-              <button onClick={() => setIsVideoModalOpen(false)} className="text-white/70 hover:text-white">✕</button>
+              <h3 id="mill-video-modal-title" className="font-serif text-lg font-bold text-[#dfb15b]">SRI Fabrics Manufacturing Floor Film</h3>
+              <button
+                type="button"
+                onClick={() => setIsVideoModalOpen(false)}
+                aria-label="Close video modal"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-white/80 hover:text-white cursor-pointer rounded-lg"
+              >
+                ✕
+              </button>
             </div>
             <div className="py-8 text-center space-y-4">
               <div className="w-20 h-20 rounded-full bg-[#dfb15b]/20 border border-[#dfb15b] flex items-center justify-center mx-auto text-[#dfb15b]">

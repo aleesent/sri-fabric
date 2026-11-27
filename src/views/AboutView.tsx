@@ -19,6 +19,7 @@ const FloralRosette: React.FC<{ className?: string }> = ({ className = "w-3 h-3 
   <svg 
     viewBox="0 0 24 24" 
     fill="currentColor" 
+    aria-hidden="true"
     className={`inline-block shrink-0 ${className}`}
   >
     <path d="M12 2C12.5 4 13.5 5 15.5 5.5C13.5 6 12.5 7 12 9C11.5 7 10.5 6 8.5 5.5C10.5 5 11.5 4 12 2Z" />
@@ -34,7 +35,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
     if (onRequestEnquiry) {
       onRequestEnquiry(topic);
     } else if (onNavigate) {
-      onNavigate('contact');
+      onNavigate('/contact');
     }
   };
 
@@ -44,34 +45,35 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
       {/* Top Header Navigation Strip */}
       <div className="w-full bg-[#FDFBF7] border-b border-[#B69A67]/20 py-2.5 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-y-2 text-xs tracking-wider text-[#650D18]">
-          <div className="flex items-center gap-2">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2">
             <button 
-              onClick={() => onNavigate?.('home')} 
-              className="hover:text-[#B69A67] transition-colors uppercase font-medium tracking-widest text-[11px]"
+              type="button"
+              onClick={() => onNavigate?.('/')} 
+              className="hover:text-[#7A5E2E] transition-colors uppercase font-medium tracking-widest text-[11px] py-1 cursor-pointer"
             >
               Home
             </button>
-            <span className="text-[#B69A67]/60">/</span>
+            <span aria-hidden="true" className="text-[#7A5E2E]/70">/</span>
             <span className="text-[#292929] font-medium tracking-widest uppercase text-[11px]">About SRI FABRIC</span>
-          </div>
-          <div className="flex items-center gap-3 sm:gap-4 text-[10px] sm:text-[11px] uppercase tracking-widest text-[#B69A67]">
-            <a href="#company-introduction" className="hover:text-[#650D18] transition-colors">
+          </nav>
+          <div className="flex items-center gap-3 sm:gap-4 text-[10px] sm:text-[11px] uppercase tracking-widest text-[#7A5E2E]">
+            <a href="#company-introduction" className="hover:text-[#650D18] transition-colors py-1">
               <span className="inline sm:hidden">I. Company</span>
               <span className="hidden sm:inline">I. Company Introduction</span>
             </a>
-            <span>•</span>
-            <a href="#founder-story" className="hover:text-[#650D18] transition-colors">
+            <span aria-hidden="true">•</span>
+            <a href="#founder-story" className="hover:text-[#650D18] transition-colors py-1">
               <span className="inline sm:hidden">II. Founder</span>
               <span className="hidden sm:inline">II. Founder Story</span>
             </a>
-            <span>•</span>
-            <a href="#why-sri" className="hover:text-[#650D18] transition-colors">III. Why SRI</a>
+            <span aria-hidden="true">•</span>
+            <a href="#why-sri" className="hover:text-[#650D18] transition-colors py-1">III. Why SRI</a>
           </div>
         </div>
       </div>
 
       {/* Main Full-Width Content Container with Subtle Spacing Between Sections */}
-      <main className="w-full space-y-8 sm:space-y-12 lg:space-y-16 py-6 sm:py-10">
+      <div className="w-full space-y-8 sm:space-y-12 lg:space-y-16 py-6 sm:py-10">
 
         {/* =========================================================================
             SECTION 1: COMPANY INTRODUCTION & SERVICES
@@ -109,19 +111,19 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
                   <p className="text-[1.38cqi] font-serif italic text-white/95 leading-none mb-[0.25cqi]">
                     for all your
                   </p>
-                  <h2 className="text-[2.6cqi] font-serif font-bold text-white tracking-tight leading-none mb-[0.25cqi]">
+                  <p className="text-[2.6cqi] font-serif font-bold text-white tracking-tight leading-none mb-[0.25cqi]">
                     printing
-                  </h2>
-                  <h3 className="text-[2.4cqi] font-serif font-light text-white tracking-tight leading-none mb-[0.6cqi]">
+                  </p>
+                  <p className="text-[2.4cqi] font-serif font-light text-white tracking-tight leading-none mb-[0.6cqi]">
                     needs...
-                  </h3>
+                  </p>
                   <div className="w-[4.8cqi] h-[1px] bg-[#B69A67]" />
                 </div>
 
                 {/* Direct Mill Inquiries - Flexible, Unboxed Editorial Layout */}
                 <div className="w-full flex flex-col items-start gap-[0.50cqi]">
                   <div className="flex items-center gap-[0.35cqi]">
-                    <Sparkles className="w-[0.70cqi] h-[0.70cqi] text-[#E5D7B7] shrink-0" />
+                    <Sparkles className="w-[0.70cqi] h-[0.70cqi] text-[#E5D7B7] shrink-0" aria-hidden="true" />
                     <span className="text-[0.62cqi] uppercase tracking-[0.22em] text-[#E5D7B7] font-semibold">
                       Direct Mill Inquiries
                     </span>
@@ -133,8 +135,9 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
 
                   <div className="w-full flex flex-col gap-[0.42cqi] mt-[0.2cqi]">
                     <button 
+                      type="button"
                       onClick={() => handleEnquiry('Direct Mill Sampling & Digital Fabric Printing')}
-                      className="w-full flex items-center justify-center gap-[0.4cqi] py-[0.45cqi] px-[0.7cqi] bg-[#650D18] hover:bg-[#851322] text-white text-[0.64cqi] font-semibold tracking-wider uppercase rounded-sm border border-[#B69A67]/60 shadow-sm transition-all hover:scale-[1.02] cursor-pointer"
+                      className="w-full flex items-center justify-center gap-[0.4cqi] py-[0.45cqi] px-[0.7cqi] bg-[#650D18] hover:bg-[#851322] text-white text-[0.64cqi] font-semibold tracking-wider uppercase rounded-sm border border-[#B69A67]/60 shadow-sm transition-transform hover:scale-[1.02] cursor-pointer"
                     >
                       <Send className="w-[0.62cqi] h-[0.62cqi] text-[#E5D7B7]" />
                       <span>Request Sampling</span>
@@ -245,12 +248,12 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
               </p>
               
               <div className="pt-2 border-t border-[#B69A67]/20">
-                <h3 className="text-base font-serif font-medium text-[#650D18]">
+                <h2 className="text-base font-serif font-medium text-[#650D18]">
                   Fashion Solution For
-                </h3>
-                <h4 className="text-lg font-serif font-normal text-[#292929]">
+                </h2>
+                <h3 className="text-lg font-serif font-normal text-[#292929]">
                   You & Your Home
-                </h4>
+                </h3>
               </div>
             </div>
 
@@ -259,7 +262,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
               <div className="relative w-full aspect-video overflow-hidden rounded-[2px] border border-[#B69A67]/35 shadow-[0_4px_20px_-4px_rgba(19,0,0,0.08)] bg-[#130000]">
                 <LazyVideo 
                   src="https://res.cloudinary.com/isjnpcvp/video/upload/v1793690411/1103.mp4"
-                  poster="/printing1.webp"
+                  poster="/printing1-640w.webp"
                   containerClassName="w-full h-full"
                   className="w-full h-full"
                   aspectRatio="16/9"
@@ -334,6 +337,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
 
               <div className="flex flex-col gap-2.5">
                 <button 
+                  type="button"
                   onClick={() => handleEnquiry('Direct Mill Sampling & Digital Fabric Printing')}
                   className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-[#650D18] hover:bg-[#851322] text-white text-xs font-semibold tracking-wider uppercase rounded-[2px] border border-[#B69A67]/60 shadow-sm cursor-pointer"
                 >
@@ -381,9 +385,9 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
               
               {/* LHS: Text Panel (Full Left-Hand Available Width) */}
               <div className="w-full bg-[#FAF7F2] px-6 sm:px-10 lg:px-14 xl:px-20 py-10 sm:py-14 lg:py-16 flex flex-col justify-center border-r border-[#B69A67]/20">
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#650D18] leading-tight mb-3">
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#650D18] leading-tight mb-3">
                   Mr. Jignessh Mehta
-                </h1>
+                </h2>
 
                 <div className="flex items-center gap-2 mb-6">
                   <div className="w-12 h-px bg-[#292929]/40" />
@@ -426,11 +430,11 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
                     <div className="text-base text-[#E5D7B7]">❖</div>
                   </div>
 
-                  <h2 className="text-base sm:text-lg font-serif font-normal tracking-[0.22em] text-white uppercase leading-snug mb-2">
+                  <h3 className="text-base sm:text-lg font-serif font-normal tracking-[0.22em] text-white uppercase leading-snug mb-2">
                     A VISION<br />
                     WOVEN WITH<br />
                     PASSION
-                  </h2>
+                  </h3>
 
                   <div className="flex items-center justify-center gap-2 mb-2">
                     <div className="w-8 h-px bg-[#E5D7B7]/60" />
@@ -454,9 +458,9 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
             
             {/* 1. Mobile Founder Biography Text Card */}
             <div className="px-5 py-6 bg-[#FAF7F2] border-b border-[#B69A67]/20">
-              <h1 className="text-2xl font-serif font-bold text-[#650D18] leading-tight mb-2">
+              <h2 className="text-2xl font-serif font-bold text-[#650D18] leading-tight mb-2">
                 Mr. Jignessh Mehta
-              </h1>
+              </h2>
 
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-10 h-px bg-[#292929]/40" />
@@ -496,11 +500,11 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
               {/* Mobile Verse Overlay */}
               <div className="absolute right-4 top-5 z-10 text-center text-white select-none pointer-events-none max-w-[180px] bg-black/40 backdrop-blur-xs p-3 rounded border border-white/10">
                 <div className="text-sm text-[#E5D7B7] mb-1">❖</div>
-                <h2 className="text-xs font-serif tracking-[0.2em] text-white uppercase leading-snug mb-1">
+                <h3 className="text-xs font-serif tracking-[0.2em] text-white uppercase leading-snug mb-1">
                   A VISION<br />
                   WOVEN WITH<br />
                   PASSION
-                </h2>
+                </h3>
                 <div className="w-6 h-px bg-[#E5D7B7]/60 mx-auto mb-1" />
                 <p className="text-[9px] font-sans tracking-widest text-[#E5D7B7] uppercase font-medium">
                   FABRICS FOR A BRIGHTER TOMORROW
@@ -537,25 +541,25 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
 
               {/* 1. TOP-RIGHT IVORY PANEL */}
               <div className="absolute left-[80.8%] top-[7.0%] w-[17.5%] z-10 text-[#292929]">
-                <h3 className="text-[1.32cqi] font-serif text-[#650D18] leading-[1.18] mb-[0.1cqi]">
+                <p className="text-[1.32cqi] font-serif text-[#650D18] leading-[1.18] mb-[0.1cqi]">
                   Customer First,
-                </h3>
-                <h3 className="text-[1.32cqi] font-serif text-[#650D18] leading-[1.18] mb-[0.1cqi]">
+                </p>
+                <p className="text-[1.32cqi] font-serif text-[#650D18] leading-[1.18] mb-[0.1cqi]">
                   Integrity-Based,
-                </h3>
-                <h3 className="text-[1.32cqi] font-serif text-[#650D18] leading-[1.18] mb-[0.2cqi]">
+                </p>
+                <p className="text-[1.32cqi] font-serif text-[#650D18] leading-[1.18] mb-[0.2cqi]">
                   Pursuit of
-                </h3>
-                <h2 className="text-[3.5cqi] font-serif font-normal text-[#292929] leading-none tracking-tight">
+                </p>
+                <p className="text-[3.5cqi] font-serif font-normal text-[#292929] leading-none tracking-tight">
                   Quality
-                </h2>
+                </p>
               </div>
 
               {/* 2. CENTER-LEFT IVORY PANEL: Why Us? & Bullet List */}
               <div className="absolute left-[31.0%] top-[11.8%] w-[21.8%] z-10 text-[#292929]">
-                <h1 className="text-[2.4cqi] font-serif font-bold text-[#650D18] leading-none mb-[0.8cqi]">
+                <h2 className="text-[2.4cqi] font-serif font-bold text-[#650D18] leading-none mb-[0.8cqi]">
                   Why Us?
-                </h1>
+                </h2>
 
                 <p className="text-[0.73cqi] text-[#292929] leading-[1.44] font-sans mb-[0.7cqi]">
                   Our Digital Fabric Printing service is quite dependable. We believe in the satisfaction of our client as the stepping stone for success.
@@ -625,22 +629,22 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
             
             {/* 1. Mobile Quality Motto */}
             <div className="px-5 py-5 bg-[#FAF7F2] border-b border-[#B69A67]/20">
-              <h3 className="text-base font-serif text-[#650D18] leading-tight">
+              <p className="text-base font-serif text-[#650D18] leading-tight">
                 Customer First, Integrity-Based,
-              </h3>
-              <h3 className="text-sm font-serif text-[#650D18] mb-1">
+              </p>
+              <p className="text-sm font-serif text-[#650D18] mb-1">
                 Pursuit of
-              </h3>
-              <h2 className="text-3xl font-serif font-bold text-[#292929] tracking-tight">
+              </p>
+              <p className="text-3xl font-serif font-bold text-[#292929] tracking-tight">
                 Quality
-              </h2>
+              </p>
             </div>
 
             {/* 2. Mobile Why Us? Capabilities */}
             <div className="px-5 py-6 bg-[#FAF7F2] border-b border-[#B69A67]/20">
-              <h1 className="text-2xl font-serif font-bold text-[#650D18] mb-2">
+              <h2 className="text-2xl font-serif font-bold text-[#650D18] mb-2">
                 Why Us?
-              </h1>
+              </h2>
               <p className="text-sm text-[#292929] leading-relaxed font-sans mb-4 text-justify">
                 Our Digital Fabric Printing service is quite dependable. We believe in the satisfaction of our client as the stepping stone for success.
               </p>
@@ -709,7 +713,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
           </div>
         </section>
 
-      </main>
+      </div>
 
     </div>
   );

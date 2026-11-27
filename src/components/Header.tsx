@@ -39,7 +39,7 @@ export const Header: React.FC<HeaderProps> = ({
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -159,35 +159,37 @@ export const Header: React.FC<HeaderProps> = ({
 
           <div className="flex items-center justify-between w-full md:w-auto gap-4 sm:gap-6 ml-auto">
             {/* Social Media Icons (High-visibility gold badge styling) */}
-            <div className="flex items-center gap-2 text-xs">
+            <div className="flex items-center gap-2.5 text-xs">
               <span className="hidden sm:inline text-[#dfb15b] font-semibold text-[11px] tracking-wider">Follow Us:</span>
               <a
                 href="https://instagram.com"
                 target="_blank"
                 rel="noreferrer"
-                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#dfb15b] text-[#1c050d] hover:bg-white hover:text-[#1c050d] flex items-center justify-center transition-all duration-200 shadow-sm hover:scale-110"
+                className="w-7 h-7 rounded-full bg-[#dfb15b] text-[#1c050d] hover:bg-white hover:text-[#1c050d] flex items-center justify-center transition-colors duration-200 shadow-sm"
                 title="Instagram"
+                aria-label="Follow SRI FABRIC on Instagram"
               >
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                <svg aria-hidden="true" className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
               </a>
               <a
                 href="https://www.linkedin.com/company/sri-fabrics/"
                 target="_blank"
                 rel="noreferrer"
-                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#dfb15b] text-[#1c050d] hover:bg-white hover:text-[#1c050d] flex items-center justify-center transition-all duration-200 shadow-sm hover:scale-110"
+                className="w-7 h-7 rounded-full bg-[#dfb15b] text-[#1c050d] hover:bg-white hover:text-[#1c050d] flex items-center justify-center transition-colors duration-200 shadow-sm"
                 title="LinkedIn - SRI FABRICS"
-                aria-label="LinkedIn - SRI FABRICS"
+                aria-label="Follow SRI FABRIC on LinkedIn"
               >
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                <svg aria-hidden="true" className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
               </a>
               <a
                 href="https://facebook.com"
                 target="_blank"
                 rel="noreferrer"
-                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#dfb15b] text-[#1c050d] hover:bg-white hover:text-[#1c050d] flex items-center justify-center transition-all duration-200 shadow-sm hover:scale-110"
+                className="w-7 h-7 rounded-full bg-[#dfb15b] text-[#1c050d] hover:bg-white hover:text-[#1c050d] flex items-center justify-center transition-colors duration-200 shadow-sm"
                 title="Facebook"
+                aria-label="Follow SRI FABRIC on Facebook"
               >
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+                <svg aria-hidden="true" className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
               </a>
             </div>
           </div>
@@ -204,11 +206,13 @@ export const Header: React.FC<HeaderProps> = ({
       >
         <div className="max-w-[1660px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-between relative">
           {/* LEFT ON MOBILE: Menu Bar Hamburger Button (< lg) */}
-          <div className="flex lg:hidden items-center w-10 shrink-0">
+          <div className="flex lg:hidden items-center w-11 shrink-0">
             <button
+              type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-2 -ml-2 text-[#dfb15b] bg-[#dfb15b]/15 hover:bg-[#dfb15b] hover:text-[#1c050d] rounded-lg transition-all focus:outline-none cursor-pointer border border-[#dfb15b]/40 shadow-xs"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center -ml-2 text-[#dfb15b] bg-[#dfb15b]/15 hover:bg-[#dfb15b] hover:text-[#1c050d] rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dfb15b] cursor-pointer border border-[#dfb15b]/40 shadow-xs"
               aria-label="Open navigation menu"
+              aria-expanded={isMobileMenuOpen}
             >
               <Menu className="w-6 h-6" />
             </button>
@@ -216,16 +220,23 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* CENTRE ON MOBILE (< lg), LEFT ON DESKTOP (lg) */}
           <div className="flex-1 flex justify-center lg:justify-start lg:flex-none">
-            <button
-              onClick={() => onNavigate('/')}
+            <a
+              href="/"
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                  e.preventDefault();
+                  onNavigate('/');
+                }
+              }}
+              aria-label="SRI FABRIC Home"
               className="text-center lg:text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#dfb15b] flex items-center justify-center lg:justify-start"
             >
               <Logo variant="gold" />
-            </button>
+            </a>
           </div>
 
           {/* DESKTOP CENTRE: Nav Links (Hidden on mobile) */}
-          <nav className="hidden lg:flex items-center justify-center gap-7 xl:gap-9">
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center justify-center gap-7 xl:gap-9">
             {navLinks.map((link) => {
               const isActive =
                 currentPath === link.path ||
@@ -234,9 +245,16 @@ export const Header: React.FC<HeaderProps> = ({
                 (link.path === '/top-dupatta' && currentPath.startsWith('/top-dupatta'));
 
               return (
-                <button
+                <a
                   key={link.path}
-                  onClick={() => onNavigate(link.path)}
+                  href={link.path}
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                      e.preventDefault();
+                      onNavigate(link.path);
+                    }
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`relative text-xs tracking-[0.14em] py-1 transition-colors duration-200 cursor-pointer ${
                     isActive
                       ? 'text-[#dfb15b] font-semibold'
@@ -247,7 +265,7 @@ export const Header: React.FC<HeaderProps> = ({
                   {isActive && (
                     <span className="absolute bottom-0 left-0 w-full h-[2px] bg-[#dfb15b]" />
                   )}
-                </button>
+                </a>
               );
             })}
           </nav>
@@ -256,14 +274,16 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center justify-end w-10 lg:w-auto shrink-0 gap-2 sm:gap-4">
             {/* Search Trigger */}
             <button
+              type="button"
               onClick={() => setIsSearchOpen(!isSearchOpen)}
-              className={`p-2 rounded-lg transition-all cursor-pointer border shadow-xs flex items-center gap-1.5 ${
+              className={`min-w-[44px] min-h-[44px] px-2.5 rounded-lg transition-colors cursor-pointer border shadow-xs flex items-center justify-center gap-1.5 ${
                 isSearchOpen
                   ? 'bg-[#dfb15b] text-[#1c050d] border-[#dfb15b]'
                   : 'text-[#dfb15b] bg-[#dfb15b]/15 hover:bg-[#dfb15b] hover:text-[#1c050d] border-[#dfb15b]/40'
               }`}
               title="Search all sarees, fabrics, top+dupatta"
-              aria-label="Search catalogue"
+              aria-label={isSearchOpen ? 'Close catalogue search' : 'Search catalogue'}
+              aria-expanded={isSearchOpen}
             >
               {isSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
               <span className="hidden xl:inline text-xs font-semibold tracking-wider">
@@ -318,6 +338,7 @@ export const Header: React.FC<HeaderProps> = ({
               <input
                 ref={searchInputRef}
                 type="text"
+                aria-label="Search SRI FABRIC catalogue"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={
@@ -329,15 +350,16 @@ export const Header: React.FC<HeaderProps> = ({
                     ? 'Search top + dupatta suit sets, unstitched sets, muslin, kurti...'
                     : 'Search across all sarees, fabrics, top + dupatta sets, weaves, design SKUs...'
                 }
-                className="w-full bg-[#2a0812] text-white placeholder-white/40 text-xs sm:text-sm px-4 py-2.5 sm:py-3 pl-10 pr-24 sm:pr-28 rounded-lg border border-[#dfb15b]/40 focus:outline-none focus:border-[#dfb15b] shadow-inner"
+                className="w-full bg-[#2a0812] text-white placeholder-white/70 text-xs sm:text-sm px-4 py-2.5 sm:py-3 pl-10 pr-24 sm:pr-28 rounded-lg border border-[#dfb15b]/40 focus:outline-none focus:border-[#dfb15b] shadow-inner"
               />
 
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-20 sm:right-24 p-1 text-white/50 hover:text-white cursor-pointer"
+                  className="absolute right-20 sm:right-24 p-2 text-white/75 hover:text-white cursor-pointer"
                   title="Clear input"
+                  aria-label="Clear search input"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -345,7 +367,7 @@ export const Header: React.FC<HeaderProps> = ({
 
               <button
                 type="submit"
-                className="absolute right-2 px-3.5 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-[#dfb15b] to-[#f4d188] hover:from-[#eac272] hover:to-[#ffe19f] text-[#24060d] text-xs font-bold uppercase tracking-wider rounded-md shadow transition-all cursor-pointer"
+                className="absolute right-2 px-3.5 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-[#dfb15b] to-[#f4d188] hover:from-[#eac272] hover:to-[#ffe19f] text-[#24060d] text-xs font-bold uppercase tracking-wider rounded-md shadow transition-colors cursor-pointer"
               >
                 Search
               </button>
@@ -356,7 +378,7 @@ export const Header: React.FC<HeaderProps> = ({
               <div className="mt-3 bg-[#24060e] border border-[#dfb15b]/30 rounded-lg p-3 max-h-[360px] overflow-y-auto divide-y divide-white/5 shadow-2xl">
                 <div className="text-[11px] text-[#dfb15b] font-semibold uppercase tracking-wider pb-2 flex items-center justify-between">
                   <span>Matching Items ({liveResults.length})</span>
-                  <span className="text-white/40 text-[10px]">Press Enter to view full catalogue</span>
+                  <span className="text-white/75 text-[10px]">Press Enter to view full catalogue</span>
                 </div>
 
                 {liveResults.length > 0 ? (
@@ -428,7 +450,7 @@ export const Header: React.FC<HeaderProps> = ({
             ) : (
               /* Suggested Trending Searches */
               <div className="mt-3 flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="text-[11px] text-white/40 uppercase tracking-wider mr-1">Trending:</span>
+                <span className="text-[11px] text-white/75 uppercase tracking-wider mr-1">Trending:</span>
                 {trendingTags.map((tag) => (
                   <button
                     key={tag.label}
@@ -480,79 +502,88 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <input
                     type="text"
+                    aria-label="Search sarees and fabrics"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search all sarees & fabrics..."
-                    className="w-full bg-[#2a0812] text-white text-xs px-3 py-2 pl-8 pr-16 rounded border border-[#dfb15b]/40 focus:outline-none focus:border-[#dfb15b]"
+                    className="w-full bg-[#2a0812] text-white placeholder-white/70 text-xs px-3 py-2.5 pl-8 pr-16 rounded border border-[#dfb15b]/40 focus:outline-none focus:border-[#dfb15b]"
                   />
-                  <Search className="w-3.5 h-3.5 text-[#dfb15b] absolute left-2.5" />
+                  <Search className="w-3.5 h-3.5 text-[#dfb15b] absolute left-2.5 pointer-events-none" />
                   <button
                     type="submit"
-                    className="absolute right-1 px-2.5 py-1 bg-[#dfb15b] text-[#24060d] text-[11px] font-bold rounded"
+                    className="absolute right-1 px-3 py-1.5 bg-[#dfb15b] text-[#24060d] text-[11px] font-bold rounded"
                   >
                     Go
                   </button>
                 </form>
               </div>
 
-              <nav className="flex flex-col gap-2 py-4">
+              <nav aria-label="Mobile navigation" className="flex flex-col gap-1 py-4">
                 {navLinks.map((link) => (
-                  <button
+                  <a
                     key={link.path}
-                    onClick={() => {
-                      onNavigate(link.path);
-                      setIsMobileMenuOpen(false);
+                    href={link.path}
+                    onClick={(e) => {
+                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                        e.preventDefault();
+                        onNavigate(link.path);
+                        setIsMobileMenuOpen(false);
+                      }
                     }}
-                    className={`text-left text-sm tracking-widest py-2 border-b border-white/5 transition-colors ${
-                      currentPath === link.path ? 'text-[#dfb15b] font-bold' : 'text-white/80 hover:text-white'
+                    aria-current={currentPath === link.path ? 'page' : undefined}
+                    className={`text-left text-sm tracking-widest py-3 border-b border-white/5 transition-colors ${
+                      currentPath === link.path ? 'text-[#dfb15b] font-bold' : 'text-white/85 hover:text-white'
                     }`}
                   >
                     {link.label}
-                  </button>
+                  </a>
                 ))}
               </nav>
             </div>
 
             <div className="pt-4 border-t border-white/10 space-y-3">
               <button
+                type="button"
                 onClick={() => {
                   onRequestEnquiry();
                   setIsMobileMenuOpen(false);
                 }}
-                className="w-full py-2.5 bg-[#dfb15b] text-[#24060d] text-xs font-bold uppercase tracking-wider rounded text-center shadow"
+                className="w-full py-3 bg-[#dfb15b] text-[#24060d] text-xs font-bold uppercase tracking-wider rounded text-center shadow"
               >
                 REQUEST FABRIC ENQUIRY
               </button>
 
               {/* Social Media Icons */}
-              <div className="flex items-center gap-2 pt-1">
+              <div className="flex items-center gap-3 pt-1">
                 <a
                   href="https://facebook.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="w-7 h-7 rounded-full bg-[#dfb15b] text-[#1c050d] hover:bg-white hover:text-[#1c050d] flex items-center justify-center transition-all shadow-sm"
+                  className="w-9 h-9 rounded-full bg-[#dfb15b] text-[#1c050d] hover:bg-white hover:text-[#1c050d] flex items-center justify-center transition-colors shadow-sm"
                   title="Facebook"
+                  aria-label="Follow SRI FABRIC on Facebook"
                 >
-                  <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+                  <svg aria-hidden="true" className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
                 </a>
                 <a
                   href="https://instagram.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="w-7 h-7 rounded-full bg-[#dfb15b] text-[#1c050d] hover:bg-white hover:text-[#1c050d] flex items-center justify-center transition-all shadow-sm"
+                  className="w-9 h-9 rounded-full bg-[#dfb15b] text-[#1c050d] hover:bg-white hover:text-[#1c050d] flex items-center justify-center transition-colors shadow-sm"
                   title="Instagram"
+                  aria-label="Follow SRI FABRIC on Instagram"
                 >
-                  <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                  <svg aria-hidden="true" className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
                 </a>
                 <a
                   href="https://www.linkedin.com/company/sri-fabrics/"
                   target="_blank"
                   rel="noreferrer"
-                  className="w-7 h-7 rounded-full bg-[#dfb15b] text-[#1c050d] hover:bg-white hover:text-[#1c050d] flex items-center justify-center transition-all shadow-sm"
+                  className="w-9 h-9 rounded-full bg-[#dfb15b] text-[#1c050d] hover:bg-white hover:text-[#1c050d] flex items-center justify-center transition-colors shadow-sm"
                   title="LinkedIn - SRI FABRICS"
-                  aria-label="LinkedIn - SRI FABRICS"
+                  aria-label="Follow SRI FABRIC on LinkedIn"
                 >
-                  <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                  <svg aria-hidden="true" className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
                 </a>
               </div>
             </div>

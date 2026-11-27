@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   CheckCircle2,
@@ -38,6 +38,15 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successData, setSuccessData] = useState<{ enquiryNumber: string } | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -83,26 +92,32 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
       />
 
       {/* Modal Card - 2-Sided Split: Call Option (Left) & Simple Form (Right) */}
-      <div className="relative w-full max-w-4xl bg-[#faf7f2] rounded-2xl shadow-2xl overflow-hidden border border-[#dfb15b]/40 my-6 z-10">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="enquiry-modal-title"
+        className="relative w-full max-w-4xl bg-[#faf7f2] rounded-2xl shadow-2xl overflow-hidden border border-[#dfb15b]/40 my-6 z-10"
+      >
         {/* Top Header Ribbon */}
         <div className="bg-[#24060d] text-white px-5 sm:px-7 py-4 border-b border-[#dfb15b]/30 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Logo variant="gold" showTagline={false} size="sm" />
             <div>
-              <h3 className="font-serif text-base sm:text-lg font-bold tracking-wider text-[#f7eedf]">
+              <h2 id="enquiry-modal-title" className="font-serif text-base sm:text-lg font-bold tracking-wider text-[#f7eedf]">
                 B2B FABRIC INQUIRY & SOURCING
-              </h3>
+              </h2>
               <p className="text-[11px] text-[#dfb15b]">
                 Fast Mill Pricing • Swatch Dispatch • Instant Call Support
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-            aria-label="Close modal"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            aria-label="Close enquiry modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -114,9 +129,9 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
               <CheckCircle2 className="w-10 h-10 text-emerald-600" />
             </div>
             <div className="space-y-2">
-              <h4 className="font-serif text-2xl font-bold text-stone-900">
+              <h3 className="font-serif text-2xl font-bold text-stone-900">
                 Inquiry Received Successfully!
-              </h4>
+              </h3>
               <p className="text-xs sm:text-sm text-stone-600 max-w-md mx-auto">
                 Thank you for your interest in SRI Fabrics. Your reference number is:
               </p>
@@ -125,21 +140,22 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
               </div>
             </div>
 
-            <p className="text-xs text-stone-500 max-w-sm mx-auto">
+            <p className="text-xs text-stone-600 max-w-sm mx-auto">
               Our fabric specialist will contact you via phone or email shortly.
             </p>
 
             <div className="pt-2 flex flex-wrap justify-center gap-4">
               <a
                 href="tel:+919875198837"
-                className="px-6 py-2.5 bg-[#dfb15b] text-[#1c050d] font-bold text-xs uppercase tracking-wider rounded-lg flex items-center gap-2 hover:bg-[#edd08f] transition-all shadow"
+                className="px-6 py-2.5 bg-[#dfb15b] text-[#1c050d] font-bold text-xs uppercase tracking-wider rounded-lg flex items-center gap-2 hover:bg-[#edd08f] transition-colors shadow"
               >
-                <PhoneCall className="w-4 h-4" />
+                <PhoneCall className="w-4 h-4" aria-hidden="true" />
                 <span>Call Us Now: +91 98751 98837</span>
               </a>
               <button
+                type="button"
                 onClick={onClose}
-                className="px-6 py-2.5 border border-stone-300 hover:bg-stone-100 text-stone-700 font-semibold text-xs uppercase tracking-wider rounded-lg transition-colors"
+                className="px-6 py-2.5 border border-stone-300 hover:bg-stone-100 text-stone-700 font-semibold text-xs uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
               >
                 Done
               </button>
@@ -158,9 +174,9 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                   <span>DIRECT MILL DESK</span>
                 </div>
 
-                <h4 className="font-serif text-2xl font-bold text-white leading-tight">
+                <h3 className="font-serif text-2xl font-bold text-white leading-tight">
                   Prefer To Speak With Us Directly?
-                </h4>
+                </h3>
 
                 <p className="text-xs text-white/80 leading-relaxed">
                   Call our fabric advisors right away for immediate swatch availability, bulk discounts, and loom scheduling.
@@ -201,8 +217,8 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                     info@srifabrics.com
                   </a>
                 </div>
-                <div className="flex items-start gap-2.5 text-[11px] text-white/60">
-                  <MapPin className="w-4 h-4 text-[#dfb15b] shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2.5 text-[11px] text-white/80">
+                  <MapPin className="w-4 h-4 text-[#dfb15b] shrink-0 mt-0.5" aria-hidden="true" />
                   <span>Ring Road Textile Market, Surat, Gujarat, India</span>
                 </div>
               </div>
@@ -213,10 +229,10 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
             {/* ======================================================== */}
             <div className="md:col-span-7 p-6 sm:p-7 bg-[#faf7f2] space-y-5">
               <div>
-                <h4 className="font-serif text-xl sm:text-2xl font-bold text-stone-900">
+                <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-900">
                   Quick Inquiry Form
-                </h4>
-                <p className="text-xs text-stone-500 mt-1">
+                </h3>
+                <p className="text-xs text-stone-600 mt-1">
                   Leave your details and requirements. We typically respond within 15–30 minutes.
                 </p>
               </div>
@@ -231,10 +247,11 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
               <form onSubmit={handleSubmit} className="space-y-4 text-xs">
                 {/* 1. Name */}
                 <div>
-                  <label className="block font-semibold text-stone-800 mb-1">
-                    Your Name <span className="text-red-500">*</span>
+                  <label htmlFor="enquiry-name" className="block font-semibold text-stone-800 mb-1">
+                    Your Name <span className="text-red-600">*</span>
                   </label>
                   <input
+                    id="enquiry-name"
                     type="text"
                     required
                     value={formData.name}
@@ -246,10 +263,11 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
 
                 {/* 2. Phone / WhatsApp */}
                 <div>
-                  <label className="block font-semibold text-stone-800 mb-1">
-                    Phone / WhatsApp Number <span className="text-red-500">*</span>
+                  <label htmlFor="enquiry-phone" className="block font-semibold text-stone-800 mb-1">
+                    Phone / WhatsApp Number <span className="text-red-600">*</span>
                   </label>
                   <input
+                    id="enquiry-phone"
                     type="tel"
                     required
                     value={formData.phone}
@@ -261,10 +279,11 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
 
                 {/* 3. Email (Optional) */}
                 <div>
-                  <label className="block font-semibold text-stone-800 mb-1">
-                    Email Address <span className="text-stone-400 font-normal">(Optional)</span>
+                  <label htmlFor="enquiry-email" className="block font-semibold text-stone-800 mb-1">
+                    Email Address <span className="text-stone-600 font-normal">(Optional)</span>
                   </label>
                   <input
+                    id="enquiry-email"
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -276,10 +295,11 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                 {/* 4. Fabric & Quantity Row */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-semibold text-stone-800 mb-1">
+                    <label htmlFor="enquiry-fabric" className="block font-semibold text-stone-800 mb-1">
                       Fabric of Interest
                     </label>
                     <input
+                      id="enquiry-fabric"
                       type="text"
                       value={formData.fabricOrCollection}
                       onChange={(e) => setFormData({ ...formData, fabricOrCollection: e.target.value })}
@@ -289,10 +309,11 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-stone-800 mb-1">
+                    <label htmlFor="enquiry-quantity" className="block font-semibold text-stone-800 mb-1">
                       Quantity Needed
                     </label>
                     <input
+                      id="enquiry-quantity"
                       type="text"
                       value={formData.requiredQuantity}
                       onChange={(e) => setFormData({ ...formData, requiredQuantity: e.target.value })}
@@ -304,10 +325,11 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
 
                 {/* 5. Message / Notes */}
                 <div>
-                  <label className="block font-semibold text-stone-800 mb-1">
-                    Notes / Requirements <span className="text-stone-400 font-normal">(Optional)</span>
+                  <label htmlFor="enquiry-message" className="block font-semibold text-stone-800 mb-1">
+                    Notes / Requirements <span className="text-stone-600 font-normal">(Optional)</span>
                   </label>
                   <textarea
+                    id="enquiry-message"
                     rows={2}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
@@ -321,18 +343,18 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-3.5 bg-[#4a1122] hover:bg-[#340915] text-[#f7eedf] font-bold text-xs uppercase tracking-widest rounded-xl transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="w-full py-3.5 bg-[#4a1122] hover:bg-[#340915] text-[#f7eedf] font-bold text-xs uppercase tracking-widest rounded-xl transition-colors shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     {loading ? (
                       <span>Submitting...</span>
                     ) : (
                       <>
                         <span>SUBMIT INQUIRY</span>
-                        <Send className="w-3.5 h-3.5 text-[#dfb15b]" />
+                        <Send className="w-3.5 h-3.5 text-[#dfb15b]" aria-hidden="true" />
                       </>
                     )}
                   </button>
-                  <p className="text-[10px] text-stone-400 text-center mt-2">
+                  <p className="text-[10px] text-stone-600 text-center mt-2">
                     🔒 No spam. Direct B2B manufacturer contact only.
                   </p>
                 </div>

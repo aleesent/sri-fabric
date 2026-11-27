@@ -271,15 +271,6 @@ export const ManufacturingView: React.FC<ManufacturingViewProps> = ({
                 businesses across India and international markets.
               </p>
 
-              {/* Quiet B2B Scope Metadata (Zero-Pill Discipline) */}
-              <div className="pt-2 border-t border-stone-200/90 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-stone-500">
-                <span>Textile Manufacturer in Surat</span>
-                <span aria-hidden="true">·</span>
-                <span>Wholesale Saree &amp; Fabric Supplier</span>
-                <span aria-hidden="true">·</span>
-                <span>Made-to-Order Textile Production</span>
-              </div>
-
               {/* Action Row — One Dominant Primary CTA + Quiet Secondary Action */}
               <div className="pt-2 flex flex-wrap items-center gap-4">
                 <button
@@ -307,7 +298,11 @@ export const ManufacturingView: React.FC<ManufacturingViewProps> = ({
             <div className="lg:col-span-6 flex flex-col">
               <div className="relative w-full h-full min-h-[280px] sm:min-h-[360px] lg:min-h-[440px] rounded-xl overflow-hidden border border-stone-200/90 bg-[#24060d]">
                 <picture className="block w-full h-full">
-                  <source srcSet="/printing1.webp" type="image/webp" />
+                  <source
+                    srcSet="/printing1-640w.webp 640w, /printing1-1024w.webp 1024w, /printing1.webp 1672w"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    type="image/webp"
+                  />
                   <img
                     src="/printing1.png"
                     alt="SRI FABRIC Surat textile collections, printed ethnic fabrics, and shade cards prepared for B2B wholesale buyers"
@@ -580,12 +575,9 @@ export const ManufacturingView: React.FC<ManufacturingViewProps> = ({
             </p>
 
             <p className="text-sm text-stone-600 leading-[1.7]">
-              As an established partner for{' '}
-              <strong className="font-medium text-stone-800">B2B fabric Surat</strong>,{' '}
-              <strong className="font-medium text-stone-800">fabric wholesale Surat</strong>, and{' '}
-              <strong className="font-medium text-stone-800">textile sourcing India</strong>, we
-              support wholesale saree buyers, boutique founders, and bulk fabric buyers across India
-              and international trade markets.
+              From Surat&apos;s textile ecosystem, we work closely with ethnic wear retailers,
+              boutique labels, regional distributors, and bulk buyers across India and international
+              trade markets.
             </p>
 
             {/* Clear Buyer Transparency Statement (Subtle Hairline Box, No Thick Left Stripe) */}
@@ -678,13 +670,7 @@ export const ManufacturingView: React.FC<ManufacturingViewProps> = ({
               </div>
 
               <div className="pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-white/60">
-                <span>Wholesale Saree Supplier</span>
-                <span aria-hidden="true">·</span>
-                <span>Bulk Fabric Supplier India</span>
-                <span aria-hidden="true">·</span>
-                <span>Ethnic Wear Wholesale</span>
-                <span aria-hidden="true">·</span>
-                <span>Ring Road, Surat, Gujarat</span>
+                <span>Ring Road, Surat, Gujarat, India</span>
               </div>
             </div>
           </div>

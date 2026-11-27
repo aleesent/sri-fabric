@@ -1,9 +1,12 @@
 import express from 'express';
 import compression from 'compression';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { apiRouter } from './src/server/api.ts';
 import { generateRobotsTxt, generateSitemapXml } from './src/server/sitemapGenerator.ts';
+import { generateAiCatalogJson, generateLlmsTxt } from './src/server/agenticGenerator.ts';
+import { injectRouteSeoHtml } from './src/server/seoHtmlInjector.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -100,7 +103,41 @@ app.get('/sitemap.xml', async (req, res) => {
   }
 });
 
+// 5B. Agentic Browsing: Serve verified llms.txt and ai-catalog.json
+app.get('/llms.txt', (req, res) => {
+  const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+  const host = req.headers['x-forwarded-host'] || req.headers.host || 'www.srifabric.com';
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+  res.send(generateLlmsTxt(`${protocol}://${host}`));
+});
+
+app.get('/ai-catalog.json', async (req, res) => {
+  const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+  const host = req.headers['x-forwarded-host'] || req.headers.host || 'www.srifabric.com';
+  try {
+    const catalog = await generateAiCatalogJson(`${protocol}://${host}`);
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+    res.json(catalog);
+  } catch {
+    res.status(500).json({ error: 'Unable to generate AI catalog' });
+  }
+});
+
 // 6. Production High-Speed Static Caching
+const LONG_LIVED_EXT_RE = /\.(webp|avif|jpg|jpeg|png|gif|svg|ico|woff|woff2|ttf|otf|mp4|webm|js|css|mjs)$/i;
+
+function applyStaticCacheHeaders(res: express.Response, filePath: string) {
+  if (filePath.endsWith('.html')) {
+    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  } else if (filePath.endsWith('.webmanifest') || filePath.endsWith('.xml') || filePath.endsWith('.txt') || filePath.endsWith('.json')) {
+    res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+  } else if (LONG_LIVED_EXT_RE.test(filePath)) {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, stale-while-revalidate=86400');
+  }
+}
+
 // Hashed Vite production assets (/assets/*.js, /assets/*.css) are immutable
 app.use(
   '/assets',
@@ -110,33 +147,51 @@ app.use(
   })
 );
 
-// Static media and public files with 1-day caching + revalidation
+// Static media and public files (index: false ensures / always goes through multi-page SEO HTML injection)
 app.use(
   express.static(path.join(__dirname, 'public'), {
-    maxAge: '1d',
-    setHeaders: (res, filePath) => {
-      if (filePath.endsWith('.html')) {
-        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
-      }
-    },
+    maxAge: '365d',
+    index: false,
+    setHeaders: applyStaticCacheHeaders,
   })
 );
 
 app.use(
   express.static(path.join(__dirname, 'dist'), {
-    maxAge: '1d',
-    setHeaders: (res, filePath) => {
-      if (filePath.endsWith('.html')) {
-        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
-      }
-    },
+    maxAge: '365d',
+    index: false,
+    setHeaders: applyStaticCacheHeaders,
   })
 );
 
-// SPA Fallback with immediate revalidation for index.html
-app.get('*', (_req, res) => {
+// Cache compiled HTML shell in memory for ultra-fast route-specific SEO injection
+const distIndexPath = path.join(__dirname, 'dist', 'index.html');
+let cachedIndexHtml: string | null = null;
+function getIndexHtmlTemplate(): string {
+  if (!cachedIndexHtml) {
+    cachedIndexHtml = fs.readFileSync(distIndexPath, 'utf-8');
+  }
+  return cachedIndexHtml;
+}
+
+// Multi-page SEO HTML Delivery for every public route (HOME, SAREE, FABRIC, TOP + DUPATTA, MANUFACTURING, ABOUT US, CONTACT, etc.)
+app.get('*', (req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
-  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  try {
+    const host = (req.headers['x-forwarded-host'] || req.headers.host || '').toString().toLowerCase();
+    const proto = (req.headers['x-forwarded-proto'] || req.protocol || 'https').toString().toLowerCase();
+    const isLocal =
+      host.includes('localhost') ||
+      host.includes('127.0.0.1') ||
+      host.includes('0.0.0.0') ||
+      host.includes('run.app');
+    const origin = isLocal && host ? `${proto}://${host}` : 'https://www.srifabric.com';
+    const html = injectRouteSeoHtml(getIndexHtmlTemplate(), req.path, origin);
+    res.send(html);
+  } catch {
+    res.sendFile(distIndexPath);
+  }
 });
 
 const portNumber = Number(PORT) || 3000;

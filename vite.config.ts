@@ -4,6 +4,9 @@ import path from 'path';
 import { defineConfig, Plugin } from 'vite';
 import express from 'express';
 import { apiRouter } from './src/server/api.ts';
+import { injectRouteSeoHtml } from './src/server/seoHtmlInjector.ts';
+import { generateRobotsTxt, generateSitemapXml } from './src/server/sitemapGenerator.ts';
+import { generateAiCatalogJson, generateLlmsTxt } from './src/server/agenticGenerator.ts';
 
 function expressApiPlugin(): Plugin {
   return {
@@ -14,11 +17,64 @@ function expressApiPlugin(): Plugin {
       app.use(express.urlencoded({ extended: true, limit: '10mb' }));
       app.use('/', apiRouter);
 
-      // Serve static assets directly from public to prevent Vite falling back to index.html
-      server.middlewares.use('/slides', express.static(path.resolve(__dirname, 'public/slides')) as any);
-      server.middlewares.use(express.static(path.resolve(__dirname, 'public')) as any);
+      // Dynamic robots.txt and sitemap.xml in dev mode
+      server.middlewares.use('/robots.txt', (req, res) => {
+        const host = req.headers.host || 'localhost:3000';
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.end(generateRobotsTxt(`http://${host}`));
+      });
+
+      server.middlewares.use('/sitemap.xml', async (req, res) => {
+        const host = req.headers.host || 'localhost:3000';
+        try {
+          const xml = await generateSitemapXml(`http://${host}`);
+          res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+          res.end(xml);
+        } catch {
+          res.statusCode = 500;
+          res.end('<!-- Error generating sitemap -->');
+        }
+      });
+
+      // Dynamic llms.txt and ai-catalog.json in dev mode
+      server.middlewares.use('/llms.txt', (req, res) => {
+        const host = req.headers.host || 'localhost:3000';
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+        res.end(generateLlmsTxt(`http://${host}`));
+      });
+
+      server.middlewares.use('/ai-catalog.json', async (req, res) => {
+        const host = req.headers.host || 'localhost:3000';
+        try {
+          const catalog = await generateAiCatalogJson(`http://${host}`);
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'public, max-age=3600');
+          res.end(JSON.stringify(catalog, null, 2));
+        } catch {
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(JSON.stringify({ error: 'Unable to generate AI catalog' }));
+        }
+      });
+
+      // Serve static assets directly from public with long-lived Cache-Control for media
+      const staticMediaHeaders = (res: any, filePath: string) => {
+        if (/\.(webp|avif|jpg|jpeg|png|gif|svg|ico|woff|woff2|mp4|webm)$/i.test(filePath)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, stale-while-revalidate=86400');
+        }
+      };
+      server.middlewares.use(
+        '/slides',
+        express.static(path.resolve(__dirname, 'public/slides'), { maxAge: '365d', setHeaders: staticMediaHeaders }) as any
+      );
+      server.middlewares.use(
+        express.static(path.resolve(__dirname, 'public'), { index: false, maxAge: '365d', setHeaders: staticMediaHeaders }) as any
+      );
 
       server.middlewares.use('/api', (req, res, next) => {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+        res.setHeader('Pragma', 'no-cache');
         app(req as any, res as any, (err: any) => {
           if (err) {
             res.statusCode = 500;
@@ -32,6 +88,10 @@ function expressApiPlugin(): Plugin {
           res.end(JSON.stringify({ error: `Not found: ${req.url}` }));
         });
       });
+    },
+    transformIndexHtml(html, ctx) {
+      const reqUrl = ctx.originalUrl || ctx.path || '/';
+      return injectRouteSeoHtml(html, reqUrl);
     },
   };
 }
@@ -52,13 +112,13 @@ export default defineConfig(() => {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules')) {
-              if (id.includes('react') || id.includes('react-dom')) {
+              if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) {
                 return 'vendor-react';
               }
-              if (id.includes('lucide-react')) {
+              if (id.includes('/node_modules/lucide-react/')) {
                 return 'vendor-lucide';
               }
-              if (id.includes('xlsx')) {
+              if (id.includes('/node_modules/xlsx/')) {
                 return 'vendor-xlsx';
               }
             }

@@ -78,7 +78,7 @@ export const ContactView: React.FC = () => {
           {/* Direct Details & Hours (5 cols) */}
           <div className="lg:col-span-5 space-y-6">
             <div className="bg-[#2a0610] text-[#f7eedf] p-8 rounded-xl border border-[#dfb15b]/30 shadow-lg space-y-6">
-              <h3 className="font-serif text-2xl font-bold text-white">Direct Mill Information</h3>
+              <h2 className="font-serif text-2xl font-bold text-white">Direct Mill Information</h2>
               <div className="space-y-4 text-xs">
                 <div className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-[#dfb15b] shrink-0 mt-0.5" />
@@ -134,7 +134,7 @@ export const ContactView: React.FC = () => {
                   className="w-full py-2.5 bg-[#0A66C2] hover:bg-[#084e96] text-white font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-2 shadow transition-colors"
                   title="Connect on LinkedIn - SRI FABRICS"
                 >
-                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
                   </svg>
                   <span>Connect on LinkedIn (SRI FABRICS)</span>
@@ -150,37 +150,39 @@ export const ContactView: React.FC = () => {
                 <div className="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto border border-emerald-200">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
-                <h3 className="font-serif text-2xl font-bold text-stone-900">Message Received</h3>
+                <h2 className="font-serif text-2xl font-bold text-stone-900">Message Received</h2>
                 <p className="text-xs text-stone-600 max-w-md mx-auto">
                   Thank you for reaching out to SRI Fabrics. Our representative will contact you via email or phone shortly.
                 </p>
                 <button
+                  type="button"
                   onClick={() => setSuccess(false)}
-                  className="px-5 py-2 bg-[#4a1122] text-[#f7eedf] text-xs font-semibold uppercase tracking-wider rounded"
+                  className="px-5 py-2.5 bg-[#4a1122] text-[#f7eedf] text-xs font-semibold uppercase tracking-wider rounded cursor-pointer"
                 >
                   Send Another Message
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-                <h3 className="font-serif text-2xl font-bold text-stone-900">
+                <h2 className="font-serif text-2xl font-bold text-stone-900">
                   Send a Direct Message
-                </h3>
-                <p className="text-xs text-stone-500">
+                </h2>
+                <p className="text-xs text-stone-600">
                   Have a question regarding bulk availability, sampling, or factory visits? Fill in the details below.
                 </p>
 
                 {error && (
                   <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{error}</span>
                   </div>
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-semibold text-stone-700 mb-1">Your Name *</label>
+                    <label htmlFor="contact-name" className="block font-semibold text-stone-700 mb-1">Your Name *</label>
                     <input
+                      id="contact-name"
                       type="text"
                       required
                       value={formData.name}
@@ -191,8 +193,9 @@ export const ContactView: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-stone-700 mb-1">Company / Organization</label>
+                    <label htmlFor="contact-company" className="block font-semibold text-stone-700 mb-1">Company / Organization</label>
                     <input
+                      id="contact-company"
                       type="text"
                       value={formData.company}
                       onChange={(e) => setFormData({ ...formData, company: e.target.value })}
@@ -202,8 +205,9 @@ export const ContactView: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-stone-700 mb-1">Email Address *</label>
+                    <label htmlFor="contact-email" className="block font-semibold text-stone-700 mb-1">Email Address *</label>
                     <input
+                      id="contact-email"
                       type="email"
                       required
                       value={formData.email}
@@ -214,8 +218,9 @@ export const ContactView: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-stone-700 mb-1">Phone / WhatsApp</label>
+                    <label htmlFor="contact-phone" className="block font-semibold text-stone-700 mb-1">Phone / WhatsApp</label>
                     <input
+                      id="contact-phone"
                       type="text"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -226,8 +231,9 @@ export const ContactView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-stone-700 mb-1">Subject *</label>
+                  <label htmlFor="contact-subject" className="block font-semibold text-stone-700 mb-1">Subject *</label>
                   <input
+                    id="contact-subject"
                     type="text"
                     required
                     value={formData.subject}
@@ -237,8 +243,9 @@ export const ContactView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-stone-700 mb-1">Message *</label>
+                  <label htmlFor="contact-message" className="block font-semibold text-stone-700 mb-1">Message *</label>
                   <textarea
+                    id="contact-message"
                     required
                     rows={4}
                     value={formData.message}
@@ -276,11 +283,13 @@ export const ContactView: React.FC = () => {
                   className="bg-white rounded-lg border border-stone-200 overflow-hidden"
                 >
                   <button
+                    type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full px-5 py-4 text-left font-serif font-bold text-sm text-stone-900 flex items-center justify-between gap-4 hover:bg-stone-50 transition-colors"
+                    className="w-full px-5 py-4 text-left font-serif font-bold text-sm text-stone-900 flex items-center justify-between gap-4 hover:bg-stone-50 transition-colors cursor-pointer"
                   >
                     <span>{faq.q}</span>
-                    {isOpen ? <ChevronUp className="w-4 h-4 text-[#4a1122]" /> : <ChevronDown className="w-4 h-4 text-stone-400" />}
+                    {isOpen ? <ChevronUp className="w-4 h-4 text-[#4a1122] shrink-0" aria-hidden="true" /> : <ChevronDown className="w-4 h-4 text-stone-600 shrink-0" aria-hidden="true" />}
                   </button>
                   {isOpen && (
                     <div className="px-5 pb-4 text-xs text-stone-600 leading-relaxed border-t border-stone-100 pt-3">

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { getResponsiveImageConfig } from '../utils/mediaOptimization.ts';
 
 export interface LazyImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src'> {
   src?: string | null;
@@ -23,6 +24,8 @@ export const LazyImage: React.FC<LazyImageProps> = ({
   className = '',
   width,
   height,
+  sizes,
+  srcSet,
   showSkeleton = true,
   onLoad,
   onError,
@@ -33,7 +36,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
   const [isInView, setIsInView] = useState(priority);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // IntersectionObserver for early pre-buffering (400px margin ensures images load before arriving)
+  // IntersectionObserver for smooth lazy-loading below the fold
   useEffect(() => {
     if (priority) {
       setIsInView(true);
@@ -57,7 +60,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
         }
       },
       {
-        rootMargin: '450px 0px', // Pre-load well before entering viewport
+        rootMargin: '250px 0px',
         threshold: 0.01,
       }
     );
@@ -83,28 +86,22 @@ export const LazyImage: React.FC<LazyImageProps> = ({
     if (onError) onError(e);
   };
 
-  const imageSrc = (!src || hasError) ? fallbackSrc : src;
+  const responsive = !hasError && src ? getResponsiveImageConfig(src, sizes) : { src: undefined };
+  const imageSrc = !src || hasError ? fallbackSrc : responsive.src || src;
+  const resolvedSrcSet = !hasError ? srcSet || responsive.srcSet : undefined;
+  const resolvedSizes = !hasError ? sizes || responsive.sizes : undefined;
 
   return (
     <div
       ref={containerRef}
-      className={`relative overflow-hidden ${containerClassName}`}
+      className={`relative overflow-hidden ${showSkeleton && !isLoaded ? 'bg-[#f4efe8]' : ''} ${containerClassName}`}
       style={aspectRatio ? { aspectRatio } : undefined}
     >
-      {/* Luxury Subtle Shimmer Placeholder — prevents CLS layout shifts */}
-      {showSkeleton && !isLoaded && (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[#f4efe8] animate-pulse pointer-events-none z-0"
-        >
-          <div className="w-full h-full bg-gradient-to-r from-transparent via-[#ebdcc5]/40 to-transparent animate-[shimmer_1.8s_infinite] -translate-x-full" />
-        </div>
-      )}
-
-      {/* Actual Image */}
       {isInView && (
         <img
           src={imageSrc}
+          srcSet={resolvedSrcSet}
+          sizes={resolvedSizes}
           alt={alt}
           width={width}
           height={height}

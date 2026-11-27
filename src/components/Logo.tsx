@@ -51,9 +51,8 @@ export const Logo: React.FC<LogoProps> = ({
           src="/sri_logo.svg"
           alt="SRI Fabrics Official Seal"
           className="w-full h-full object-cover"
-          loading="eager"
-          decoding="sync"
-          fetchPriority="high"
+          loading="lazy"
+          decoding="async"
           width={80}
           height={80}
         />
@@ -61,20 +60,19 @@ export const Logo: React.FC<LogoProps> = ({
     );
   }
 
-  // Primary: Render the user's uploaded logo with modern WebP and high fidelity
+  // Primary: Render the brand logo using optimized lightweight WebP with fallback
   if (!imageError) {
     return (
       <div className={`flex items-center select-none ${className}`}>
         <picture>
-          <source srcSet="/logo.webp" type="image/webp" />
+          <source srcSet="/logo-sm.webp" type="image/webp" />
           <img
-            src="/logo.png"
+            src="/logo.webp"
             alt="SRI FABRICS – Fabrics For A Brighter Tomorrow"
             onError={() => setImageError(true)}
             className={`${containerSizes[size]} w-auto object-contain transition-transform duration-200 hover:scale-[1.02]`}
             loading="eager"
-            decoding="sync"
-            fetchPriority="high"
+            decoding="async"
             width={260}
             height={72}
           />
@@ -83,7 +81,7 @@ export const Logo: React.FC<LogoProps> = ({
     );
   }
 
-  // Fallback if logo.png is not found or has an error
+  // Fallback if logo image fails to load
   return (
     <div className={`flex items-center gap-3.5 select-none ${className}`}>
       <div
@@ -93,9 +91,8 @@ export const Logo: React.FC<LogoProps> = ({
           src="/sri_logo.svg"
           alt="SRI Fabrics Official Emblem"
           className="w-full h-full object-cover scale-[1.04]"
-          loading="eager"
-          decoding="sync"
-          fetchPriority="high"
+          loading="lazy"
+          decoding="async"
           width={64}
           height={64}
         />

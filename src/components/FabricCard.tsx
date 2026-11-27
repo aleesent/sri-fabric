@@ -14,9 +14,18 @@ export const FabricCard: React.FC<FabricCardProps> = ({
   onViewDetails,
 }) => {
   return (
-    <div
+    <article
+      role="button"
+      tabIndex={0}
+      aria-label={`View ${fabric.name}`}
       onClick={() => onViewDetails(fabric.slug)}
-      className="group flex flex-col cursor-pointer transition-all duration-200"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onViewDetails(fabric.slug);
+        }
+      }}
+      className="group flex flex-col cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a1122] rounded-xs"
     >
       {/* 3:4 Portrait Image Container - Full garment visibility, no destructive crop */}
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-stone-100 border border-stone-200/60 group-hover:border-stone-300 transition-colors">
@@ -25,11 +34,12 @@ export const FabricCard: React.FC<FabricCardProps> = ({
           alt={fabric.name}
           width={300}
           height={400}
+          sizes="(max-width: 640px) 46vw, (max-width: 1024px) 32vw, 280px"
           className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           containerClassName="w-full h-full"
         />
         {fabric.fabricType && (
-          <span className="absolute top-2 left-2 z-10 px-2 py-0.5 bg-[#1c050d]/85 backdrop-blur-xs text-[#dfb15b] text-[9.5px] font-bold tracking-wider uppercase rounded-xs border border-[#dfb15b]/30 shadow-xs">
+          <span className="absolute top-2 left-2 z-10 px-2 py-0.5 bg-[#1c050d]/90 backdrop-blur-xs text-[#dfb15b] text-[9.5px] font-bold tracking-wider uppercase rounded-xs border border-[#dfb15b]/30 shadow-xs">
             {fabric.fabricType}
           </span>
         )}
@@ -44,6 +54,6 @@ export const FabricCard: React.FC<FabricCardProps> = ({
           {fabric.name}
         </h3>
       </div>
-    </div>
+    </article>
   );
 };

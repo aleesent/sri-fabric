@@ -1,18 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header.tsx';
 import { Footer } from './components/Footer.tsx';
-import { EnquiryModal } from './components/EnquiryModal.tsx';
 
-// Public Views
+// Primary Landing View & SEO
 import { HomeView } from './views/HomeView.tsx';
-import { CatalogueView } from './views/CatalogueView.tsx';
-import { FabricDetailView } from './views/FabricDetailView.tsx';
-import { CollectionsView } from './views/CollectionsView.tsx';
-import { AboutView } from './views/AboutView.tsx';
-import { ContactView } from './views/ContactView.tsx';
 import { SEOHead } from './components/SEOHead.tsx';
+import { PAGE_SEO_CONFIG } from './config/seoPages.ts';
 
-// Code-split secondary public routes (loaded on-demand when visited)
+// Code-split secondary public routes & modals (loaded on-demand when visited/opened)
+const EnquiryModal = React.lazy(() => import('./components/EnquiryModal.tsx').then((m) => ({ default: m.EnquiryModal })));
+const CatalogueView = React.lazy(() => import('./views/CatalogueView.tsx').then((m) => ({ default: m.CatalogueView })));
+const FabricDetailView = React.lazy(() => import('./views/FabricDetailView.tsx').then((m) => ({ default: m.FabricDetailView })));
+const CollectionsView = React.lazy(() => import('./views/CollectionsView.tsx').then((m) => ({ default: m.CollectionsView })));
+const AboutView = React.lazy(() => import('./views/AboutView.tsx').then((m) => ({ default: m.AboutView })));
+const ContactView = React.lazy(() => import('./views/ContactView.tsx').then((m) => ({ default: m.ContactView })));
 const ManufacturingView = React.lazy(() => import('./views/ManufacturingView.tsx').then((m) => ({ default: m.ManufacturingView })));
 const BlogView = React.lazy(() => import('./views/BlogView.tsx').then((m) => ({ default: m.BlogView })));
 const LocationView = React.lazy(() => import('./views/LocationView.tsx').then((m) => ({ default: m.LocationView })));
@@ -101,42 +102,60 @@ export default function App() {
 
   // Route Dispatcher
   const renderContent = () => {
-    // 1. Admin Routing (Hidden route accessible via /arvexa)
+    // 1. Admin Routing (Hidden route accessible via /arvexa — always noindex)
     if (currentPath.startsWith('/arvexa') || currentPath.startsWith('/admin')) {
       if (!adminToken) {
         return (
-          <AdminLogin
-            onLoginSuccess={handleAdminLogin}
-            onBackToSite={() => navigateTo('/')}
-          />
+          <>
+            <SEOHead
+              title="Admin Login | SRI FABRIC"
+              description="SRI FABRIC internal administration portal."
+              keywords=""
+              canonicalPath={currentPath.split('?')[0]}
+              robots="noindex, nofollow"
+            />
+            <AdminLogin
+              onLoginSuccess={handleAdminLogin}
+              onBackToSite={() => navigateTo('/')}
+            />
+          </>
         );
       }
 
       return (
-        <AdminLayout
-          currentTab={adminTab}
-          onTabChange={setAdminTab}
-          onLogout={handleAdminLogout}
-          adminUser={adminUser}
-        >
-          {adminTab === 'dashboard' && (
-            <AdminDashboard token={adminToken} onNavigateTab={setAdminTab} />
-          )}
-          {adminTab === 'enquiries' && <AdminEnquiries token={adminToken} />}
-          {adminTab === 'fabrics' && <AdminFabrics token={adminToken} />}
-          {adminTab === 'collections' && <AdminCollections token={adminToken} />}
-          {adminTab === 'categories' && <AdminCategories token={adminToken} />}
-          {adminTab === 'hero-slides' && <AdminHeroSlides token={adminToken} />}
-          {adminTab === 'shop-the-look' && <AdminShopTheLook token={adminToken} />}
-          {adminTab === 'contacts' && <AdminContacts token={adminToken} />}
-          {adminTab === 'blog' && <AdminBlog token={adminToken} />}
-          {adminTab === 'testimonials' && <AdminTestimonials token={adminToken} />}
-          {adminTab === 'manufacturing' && <AdminManufacturing token={adminToken} />}
-          {adminTab === 'subscribers' && <AdminSubscribers token={adminToken} />}
-          {adminTab === 'promotional-emails' && <AdminPromotionalEmails token={adminToken} />}
-          {adminTab === 'media' && <AdminMedia token={adminToken} />}
-          {adminTab === 'settings' && <AdminSettings token={adminToken} />}
-        </AdminLayout>
+        <>
+          <SEOHead
+            title="Admin Console | SRI FABRIC"
+            description="SRI FABRIC internal administration portal."
+            keywords=""
+            canonicalPath={currentPath.split('?')[0]}
+            robots="noindex, nofollow"
+          />
+          <AdminLayout
+            currentTab={adminTab}
+            onTabChange={setAdminTab}
+            onLogout={handleAdminLogout}
+            adminUser={adminUser}
+          >
+            {adminTab === 'dashboard' && (
+              <AdminDashboard token={adminToken} onNavigateTab={setAdminTab} />
+            )}
+            {adminTab === 'enquiries' && <AdminEnquiries token={adminToken} />}
+            {adminTab === 'fabrics' && <AdminFabrics token={adminToken} />}
+            {adminTab === 'collections' && <AdminCollections token={adminToken} />}
+            {adminTab === 'categories' && <AdminCategories token={adminToken} />}
+            {adminTab === 'hero-slides' && <AdminHeroSlides token={adminToken} />}
+            {adminTab === 'shop-the-look' && <AdminShopTheLook token={adminToken} />}
+            {adminTab === 'contacts' && <AdminContacts token={adminToken} />}
+            {adminTab === 'blog' && <AdminBlog token={adminToken} />}
+            {adminTab === 'testimonials' && <AdminTestimonials token={adminToken} />}
+            {adminTab === 'manufacturing' && <AdminManufacturing token={adminToken} />}
+            {adminTab === 'subscribers' && <AdminSubscribers token={adminToken} />}
+            {adminTab === 'promotional-emails' && <AdminPromotionalEmails token={adminToken} />}
+            {adminTab === 'media' && <AdminMedia token={adminToken} />}
+            {adminTab === 'settings' && <AdminSettings token={adminToken} />}
+          </AdminLayout>
+        </>
       );
     }
 
@@ -184,7 +203,7 @@ export default function App() {
       '/locations': 'india',
     };
 
-    const cleanPath = currentPath.split('?')[0];
+    const cleanPath = currentPath.split('?')[0].replace(/\/+$/, '') || '/';
     if (locationAliases[cleanPath]) {
       return (
         <LocationView
@@ -198,13 +217,10 @@ export default function App() {
     // Parse query params for catalogue
     const searchParams = new URLSearchParams(window.location.search);
     const catQuery = searchParams.get('category') || undefined;
-    const colQuery = searchParams.get('collection') || undefined;
     const searchQuery = searchParams.get('search') || searchParams.get('q') || undefined;
     const typeQuery = searchParams.get('fabricType') || searchParams.get('type') || undefined;
 
-    const normalizedPath = currentPath.split('?')[0];
-
-    switch (normalizedPath) {
+    switch (cleanPath) {
       case '/search':
       case '/catalogue':
       case '/all-products':
@@ -212,13 +228,24 @@ export default function App() {
         return (
           <>
             <SEOHead
-              title={searchQuery ? `Search: "${searchQuery}" | SRI FABRIC Surat` : 'Complete Textile Catalogue | SRI FABRIC Surat'}
-              description="Search all Surat pure silk sarees, designer printed fabrics, and top + dupatta ensembles directly from our manufacturing looms."
-              canonicalPath="/search"
+              {...PAGE_SEO_CONFIG['/search']}
+              title={
+                searchQuery
+                  ? `Search: "${searchQuery}" | SRI FABRIC Surat`
+                  : PAGE_SEO_CONFIG['/search'].title
+              }
             />
             <CatalogueView
               key={`search-${searchQuery || 'all'}-${typeQuery || 'all'}`}
-              collectionType={typeQuery === 'fabric' ? 'fabric' : typeQuery === 'top-dupatta' ? 'top-dupatta' : typeQuery === 'saree' ? 'saree' : 'all'}
+              collectionType={
+                typeQuery === 'fabric'
+                  ? 'fabric'
+                  : typeQuery === 'top-dupatta'
+                  ? 'top-dupatta'
+                  : typeQuery === 'saree'
+                  ? 'saree'
+                  : 'all'
+              }
               initialCategory={catQuery}
               initialSearch={searchQuery}
               initialFabricType={typeQuery}
@@ -233,26 +260,7 @@ export default function App() {
       case '/fabric':
         return (
           <>
-            <SEOHead
-              title="Fabric Wholesale Surat | Pure Silk, Chinon & Georgette Yardages | SRI FABRIC"
-              description="Wholesale fabrics directly from Surat looms. Sourcing pure mulberry silks, viscose chinon, organza, georgette & plain dyed bases for apparel makers & designers."
-              keywords="fabric wholesale Surat, wholesale fabrics Surat, pure silk fabric wholesale, viscose chinon Surat, organza fabric wholesale, georgette fabric mill, Surat textile market Ring Road, bulk fabric supplier India"
-              canonicalPath="/fabrics"
-              jsonLd={{
-                '@context': 'https://schema.org',
-                '@type': 'CollectionPage',
-                name: 'Wholesale Fabrics Surat',
-                description: 'Wholesale fabrics directly from Surat looms including pure silks, chinon, organza, and georgettes.',
-                url: 'https://www.srifabric.com/fabrics',
-                breadcrumb: {
-                  '@type': 'BreadcrumbList',
-                  itemListElement: [
-                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.srifabric.com/' },
-                    { '@type': 'ListItem', position: 2, name: 'Wholesale Fabrics', item: 'https://www.srifabric.com/fabrics' },
-                  ],
-                },
-              }}
-            />
+            <SEOHead {...PAGE_SEO_CONFIG['/fabrics']} />
             <CatalogueView
               key="fabric-catalogue"
               collectionType="fabric"
@@ -271,26 +279,7 @@ export default function App() {
       case '/topdupatta':
         return (
           <>
-            <SEOHead
-              title="Top + Dupatta Sets Wholesale Surat | Artisanal Suit Lengths | SRI FABRIC"
-              description="Wholesale unstitched designer top & dupatta sets from Surat. Premium combed cotton, muslin, digital printed chinon & coordinated ethnic ensembles for boutiques."
-              keywords="top dupatta wholesale Surat, unstitched suit wholesale, wholesale kurti fabric Surat, muslin suit sets wholesale, digital print dupatta wholesale, boutique salwar suit fabrics"
-              canonicalPath="/top-dupatta"
-              jsonLd={{
-                '@context': 'https://schema.org',
-                '@type': 'CollectionPage',
-                name: 'Top + Dupatta Wholesale Sets',
-                description: 'Designer unstitched top and dupatta sets for boutiques and retailers.',
-                url: 'https://www.srifabric.com/top-dupatta',
-                breadcrumb: {
-                  '@type': 'BreadcrumbList',
-                  itemListElement: [
-                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.srifabric.com/' },
-                    { '@type': 'ListItem', position: 2, name: 'Top + Dupatta Sets', item: 'https://www.srifabric.com/top-dupatta' },
-                  ],
-                },
-              }}
-            />
+            <SEOHead {...PAGE_SEO_CONFIG['/top-dupatta']} />
             <CatalogueView
               key="top-dupatta-catalogue"
               collectionType="top-dupatta"
@@ -313,26 +302,7 @@ export default function App() {
       case '/kurti-sets':
         return (
           <>
-            <SEOHead
-              title="Wholesale Sarees Surat | Direct Mill Banarasi, Dola Silk & Organza | SRI FABRIC"
-              description="Explore wholesale sarees from Surat's premier textile mill. Regal Banarasi katan, Dola silk, tissue organza & festive bridal sarees in bulk trade bundles."
-              keywords="wholesale sarees Surat, Surat saree manufacturer, Banarasi sarees wholesale, Dola silk saree wholesale, organza saree supplier Surat, bridal saree wholesale Surat, B2B saree manufacturer Surat"
-              canonicalPath="/sarees"
-              jsonLd={{
-                '@context': 'https://schema.org',
-                '@type': 'CollectionPage',
-                name: 'Wholesale Sarees Surat',
-                description: 'Direct mill wholesale sarees from Surat looms including Banarasi katan, Dola silk, and organza sarees.',
-                url: 'https://www.srifabric.com/sarees',
-                breadcrumb: {
-                  '@type': 'BreadcrumbList',
-                  itemListElement: [
-                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.srifabric.com/' },
-                    { '@type': 'ListItem', position: 2, name: 'Wholesale Sarees', item: 'https://www.srifabric.com/sarees' },
-                  ],
-                },
-              }}
-            />
+            <SEOHead {...PAGE_SEO_CONFIG['/sarees']} />
             <CatalogueView
               key={`sarees-${catQuery || 'all'}`}
               collectionType="saree"
@@ -349,26 +319,7 @@ export default function App() {
       case '/collections':
         return (
           <>
-            <SEOHead
-              title="Designer Textile Collections & Lookbooks | SRI FABRIC Surat"
-              description="Explore curated fabric & saree collections from SRI FABRIC Surat. Royal Chinon, Pure Silk Heritage, Organza Radiance, and Luxe Georgette lookbooks."
-              keywords="fabric collections Surat, luxury textile lookbook, pure silk collections, organza textile edit, designer saree lookbook, Surat mill collections"
-              canonicalPath="/collections"
-              jsonLd={{
-                '@context': 'https://schema.org',
-                '@type': 'CollectionPage',
-                name: 'Curated Textile Collections',
-                description: 'Curated fabric and saree capsules for couture ateliers and fashion houses.',
-                url: 'https://www.srifabric.com/collections',
-                breadcrumb: {
-                  '@type': 'BreadcrumbList',
-                  itemListElement: [
-                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.srifabric.com/' },
-                    { '@type': 'ListItem', position: 2, name: 'Collections', item: 'https://www.srifabric.com/collections' },
-                  ],
-                },
-              }}
-            />
+            <SEOHead {...PAGE_SEO_CONFIG['/collections']} />
             <CollectionsView
               onViewFabric={(slug) => navigateTo(`/fabrics/${slug}`)}
               onRequestEnquiry={handleOpenEnquiry}
@@ -377,28 +328,10 @@ export default function App() {
         );
 
       case '/about':
+      case '/about-us':
         return (
           <>
-            <SEOHead
-              title="About SRI FABRIC | Three Decades of Textile Manufacturing in Surat"
-              description="Discover SRI FABRIC Surat: Three decades of textile heritage, direct mill weaving, sustainable AZO-free practices, and global B2B fabric export."
-              keywords="textile mill Surat, SRI FABRIC history, fabric manufacturer Surat, B2B textile export India, Surat weaving looms, about SRI FABRIC"
-              canonicalPath="/about"
-              jsonLd={{
-                '@context': 'https://schema.org',
-                '@type': 'AboutPage',
-                name: 'About SRI FABRIC',
-                description: 'Three decades of textile heritage and rapier loom manufacturing in Surat, Gujarat.',
-                url: 'https://www.srifabric.com/about',
-                breadcrumb: {
-                  '@type': 'BreadcrumbList',
-                  itemListElement: [
-                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.srifabric.com/' },
-                    { '@type': 'ListItem', position: 2, name: 'About Us', item: 'https://www.srifabric.com/about' },
-                  ],
-                },
-              }}
-            />
+            <SEOHead {...PAGE_SEO_CONFIG['/about']} />
             <AboutView
               onNavigate={navigateTo}
               onRequestEnquiry={() => handleOpenEnquiry()}
@@ -409,27 +342,7 @@ export default function App() {
       case '/manufacturing':
         return (
           <>
-            <SEOHead
-              title="Manufacturing & Textile Production Capabilities | Textile Manufacturer in Surat | SRI FABRIC"
-              description="SRI FABRIC is a trusted textile manufacturer and textile wholesale supplier in Surat offering ready-stock sarees, fabrics, kurti sets, made-to-order textile production, and bulk B2B textile sourcing across India and international markets."
-              keywords="Textile Manufacturer in Surat, Textile Wholesale Supplier in Surat, B2B Fabric Surat, Fabric Wholesale Surat, Wholesale Saree Supplier, Ethnic Wear Wholesale, Textile Sourcing India, Bulk Fabric Supplier India, Made-to-Order Textile Production"
-              canonicalPath="/manufacturing"
-              jsonLd={{
-                '@context': 'https://schema.org',
-                '@type': 'WebPage',
-                name: 'Manufacturing & Textile Production Capabilities | SRI FABRIC Surat',
-                description:
-                  'Ready-stock wholesale collections, made-to-order textile production, and customized B2B textile sourcing solutions from SRI FABRIC in Surat, Gujarat, India.',
-                url: 'https://www.srifabric.com/manufacturing',
-                breadcrumb: {
-                  '@type': 'BreadcrumbList',
-                  itemListElement: [
-                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.srifabric.com/' },
-                    { '@type': 'ListItem', position: 2, name: 'Manufacturing & Production', item: 'https://www.srifabric.com/manufacturing' },
-                  ],
-                },
-              }}
-            />
+            <SEOHead {...PAGE_SEO_CONFIG['/manufacturing']} />
             <ManufacturingView
               onRequestEnquiry={handleOpenEnquiry}
               onNavigate={navigateTo}
@@ -440,26 +353,7 @@ export default function App() {
       case '/global-reach':
         return (
           <>
-            <SEOHead
-              title="Global Textile Export from Surat | International B2B Fabric Supply | SRI FABRIC"
-              description="Exporting luxury Indian textiles and wholesale fabrics to 35+ countries worldwide. Certified quality documentation and seamless port-to-port freight."
-              keywords="Indian fabric export, textile export Surat, wholesale saree exporter India, international fabric shipping, B2B textile supplier USA UK UAE"
-              canonicalPath="/global-reach"
-              jsonLd={{
-                '@context': 'https://schema.org',
-                '@type': 'ItemPage',
-                name: 'Global Textile Export Network',
-                description: 'International fabric export from Surat to 35+ countries worldwide.',
-                url: 'https://www.srifabric.com/global-reach',
-                breadcrumb: {
-                  '@type': 'BreadcrumbList',
-                  itemListElement: [
-                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.srifabric.com/' },
-                    { '@type': 'ListItem', position: 2, name: 'Global Export', item: 'https://www.srifabric.com/global-reach' },
-                  ],
-                },
-              }}
-            />
+            <SEOHead {...PAGE_SEO_CONFIG['/global-reach']} />
             <AboutView
               onNavigate={navigateTo}
               onRequestEnquiry={() => handleOpenEnquiry()}
@@ -470,78 +364,26 @@ export default function App() {
       case '/blog':
         return (
           <>
-            <SEOHead
-              title="Textile Sourcing & Fabric Wholesale Blog | SRI FABRIC Surat"
-              description="Expert B2B textile sourcing guides, Surat fabric wholesale market insights, digital printing advice, and apparel manufacturing tips from SRI FABRIC."
-              keywords="textile blog India, fabric sourcing guide, Surat wholesale market tips, silk fabric care, B2B textile insights, textile trends India"
-              canonicalPath="/blog"
-              jsonLd={{
-                '@context': 'https://schema.org',
-                '@type': 'Blog',
-                name: 'SRI FABRIC Textile Insights & Sourcing Guide',
-                description: 'B2B fabric sourcing guides and industry news from Surat.',
-                url: 'https://www.srifabric.com/blog',
-                breadcrumb: {
-                  '@type': 'BreadcrumbList',
-                  itemListElement: [
-                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.srifabric.com/' },
-                    { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://www.srifabric.com/blog' },
-                  ],
-                },
-              }}
-            />
+            <SEOHead {...PAGE_SEO_CONFIG['/blog']} />
             <BlogView onNavigate={navigateTo} />
           </>
         );
 
       case '/contact':
+      case '/contact-us':
         return (
           <>
-            <SEOHead
-              title="Contact SRI FABRIC Surat | B2B Fabric Inquiry & Swatch Request"
-              description="Connect with SRI FABRIC in Surat, Gujarat. Request fabric swatch folders, custom mill quotations, and schedule a factory visit. Call +91 9875198837."
-              keywords="contact SRI FABRIC, Surat textile mill address, fabric sample request Surat, B2B fabric quotation, Surat wholesale office"
-              canonicalPath="/contact"
-              jsonLd={{
-                '@context': 'https://schema.org',
-                '@type': 'ContactPage',
-                name: 'Contact SRI FABRIC',
-                description: 'B2B inquiry desk, showroom appointments, and fabric swatch orders.',
-                url: 'https://www.srifabric.com/contact',
-                breadcrumb: {
-                  '@type': 'BreadcrumbList',
-                  itemListElement: [
-                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.srifabric.com/' },
-                    { '@type': 'ListItem', position: 2, name: 'Contact Us', item: 'https://www.srifabric.com/contact' },
-                  ],
-                },
-              }}
-            />
+            <SEOHead {...PAGE_SEO_CONFIG['/contact']} />
             <ContactView />
           </>
         );
 
       case '/':
+      case '/home':
       default:
         return (
           <>
-            <SEOHead
-              title="SRI FABRIC – Fabric Wholesale Surat | B2B Textile Manufacturer"
-              description="SRI FABRIC is Surat's leading B2B fabric wholesaler & textile manufacturer. Ready stock & made-to-order pure silks, wholesale sarees, chinon & digital prints."
-              keywords="fabric wholesale Surat, wholesale sarees Surat, B2B textile manufacturer India, Surat textile market Ring Road, pure silk fabric wholesale, Banarasi katan silk manufacturer, Dola silk wholesale Surat, chinon fabric supplier, tissue organza wholesale"
-              canonicalPath="/"
-              jsonLd={{
-                '@context': 'https://schema.org',
-                '@type': 'WebSite',
-                name: 'SRI FABRIC Surat',
-                url: 'https://www.srifabric.com/',
-                potentialAction: {
-                  '@type': 'SearchAction',
-                  target: 'https://www.srifabric.com/sarees?search={search_term_string}',
-                  'query-input': 'required name=search_term_string',
-                },
-              }}
-            />
+            <SEOHead {...PAGE_SEO_CONFIG['/']} />
             <HomeView
               onNavigate={navigateTo}
               onRequestEnquiry={handleOpenEnquiry}
@@ -556,6 +398,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col justify-between selection:bg-[#4a1122] selection:text-[#f7e6c4]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:bg-[#dfb15b] focus:text-[#1c050d] focus:font-bold focus:text-xs focus:rounded focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       {/* Show Public Header only on non-admin routes */}
       {!isAdminRoute && (
         <Header
@@ -566,12 +415,12 @@ export default function App() {
       )}
 
       {/* Main Page Area */}
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <React.Suspense
           fallback={
             <div className="min-h-[50vh] flex flex-col items-center justify-center py-24 text-center">
               <div className="w-8 h-8 border-2 border-[#4a1122] border-t-transparent rounded-full animate-spin mb-3"></div>
-              <p className="text-xs uppercase tracking-widest text-[#4a1122]/70 font-sans">
+              <p className="text-xs uppercase tracking-widest text-[#4a1122]/80 font-sans">
                 Loading SRI FABRIC Experience...
               </p>
             </div>
@@ -584,12 +433,16 @@ export default function App() {
       {/* Show Public Footer only on non-admin routes */}
       {!isAdminRoute && <Footer onNavigate={navigateTo} />}
 
-      {/* B2B Enquiry Modal */}
-      <EnquiryModal
-        isOpen={enquiryModalOpen}
-        onClose={() => setEnquiryModalOpen(false)}
-        defaultFabricName={enquiryFabricName}
-      />
+      {/* B2B Enquiry Modal (loaded on-demand when opened) */}
+      {enquiryModalOpen && (
+        <React.Suspense fallback={null}>
+          <EnquiryModal
+            isOpen={enquiryModalOpen}
+            onClose={() => setEnquiryModalOpen(false)}
+            defaultFabricName={enquiryFabricName}
+          />
+        </React.Suspense>
+      )}
     </div>
   );
 }

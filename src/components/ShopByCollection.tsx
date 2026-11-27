@@ -59,10 +59,15 @@ export const ShopByCollection: React.FC<ShopByCollectionProps> = ({
   onViewFabric,
   products = [],
 }) => {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const cachedStepWidthRef = useRef<number>(240);
+  const cachedSingleSetWidthRef = useRef<number>(0);
+
   const [isHovered, setIsHovered] = useState(false);
+  const [isInView, setIsInView] = useState(false);
   const isUserInteractingRef = useRef(false);
-  const userInteractionTimeoutRef = useRef<any>(null);
+  const userInteractionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [randomItems, setRandomItems] = useState<CollectionCardItem[]>(FALLBACK_COLLECTION_ITEMS);
 
@@ -72,7 +77,6 @@ export const ShopByCollection: React.FC<ShopByCollectionProps> = ({
       return FALLBACK_COLLECTION_ITEMS;
     }
 
-    // Shuffle and pick 8 random products
     const shuffled = [...fabricList].sort(() => 0.5 - Math.random());
     const selected = shuffled.slice(0, 8);
 
@@ -94,7 +98,6 @@ export const ShopByCollection: React.FC<ShopByCollectionProps> = ({
       return;
     }
 
-    // Fetch existing fabrics from API as standalone fallback
     let isMounted = true;
     fetch('/api/fabrics')
       .then((res) => (res.ok ? res.json() : null))
@@ -110,30 +113,53 @@ export const ShopByCollection: React.FC<ShopByCollectionProps> = ({
     };
   }, [products, selectRandomProducts]);
 
-  // Duplicate the random products twice for seamless infinite continuous scrolling
+  // Duplicate items twice for seamless infinite scrolling
   const carouselCards = [...randomItems, ...randomItems];
 
-  // Helper to calculate card advance step width (card width + responsive gap)
-  const getStepWidth = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) return 240;
-    const firstCard = el.querySelector('[data-category-card]') as HTMLElement;
-    if (firstCard) {
-      const style = window.getComputedStyle(el);
-      const gap = parseFloat(style.columnGap || style.gap || '16') || 16;
-      return firstCard.offsetWidth + gap;
+  // Observe visibility to pause auto-scroll timer when section is off-screen
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsInView(true);
+      return;
     }
-    return 240;
+    const observer = new IntersectionObserver(
+      (entries) => setIsInView(entries[0]?.isIntersecting ?? false),
+      { rootMargin: '100px 0px', threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
-  // Seamless infinite loop boundary check
-  const checkInfiniteBoundary = useCallback(() => {
+  // Cache card step width & track width via ResizeObserver (eliminates getComputedStyle/offsetWidth forced reflows)
+  useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    const singleSetWidth = el.scrollWidth / 2;
-    if (singleSetWidth <= 0) return;
 
-    // If scrolled past 1 full set, wrap backward seamlessly
+    const measure = () => {
+      const firstCard = el.querySelector('[data-category-card]') as HTMLElement | null;
+      if (firstCard) {
+        const gap = window.innerWidth >= 640 ? 18 : 10;
+        cachedStepWidthRef.current = firstCard.offsetWidth + gap;
+      }
+      cachedSingleSetWidthRef.current = el.scrollWidth / 2;
+    };
+
+    measure();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(measure);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+  }, [randomItems]);
+
+  // Seamless infinite loop boundary check using cached width
+  const checkInfiniteBoundary = useCallback(() => {
+    const el = scrollRef.current;
+    const singleSetWidth = cachedSingleSetWidthRef.current;
+    if (!el || singleSetWidth <= 0) return;
+
     if (el.scrollLeft >= singleSetWidth) {
       el.scrollLeft -= singleSetWidth;
     } else if (el.scrollLeft <= 0 && isUserInteractingRef.current) {
@@ -141,38 +167,26 @@ export const ShopByCollection: React.FC<ShopByCollectionProps> = ({
     }
   }, []);
 
-  // Ensure scroll position is cleanly initialized at start on mount
+  // Auto-advance interval — runs ONLY while section is visible and not hovered
   useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    // Keep at start for mobile render so first collection cards are immediately visible
-    if (!isUserInteractingRef.current && el.scrollLeft > 1000) {
-      el.scrollLeft = 0;
+    if (!isInView || isHovered) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
     }
-  }, [randomItems]);
-
-  // Smooth auto-advancing interval: advances 1 card every 3.2s
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion || isHovered) return;
 
     const interval = setInterval(() => {
       const el = scrollRef.current;
-      if (!el || isUserInteractingRef.current) return;
-      const step = getStepWidth();
-      el.scrollBy({ left: step, behavior: 'smooth' });
+      if (!el || isUserInteractingRef.current || document.visibilityState !== 'visible') return;
+      el.scrollBy({ left: cachedStepWidthRef.current, behavior: 'smooth' });
     }, 3200);
 
     return () => clearInterval(interval);
-  }, [isHovered, getStepWidth]);
+  }, [isInView, isHovered]);
 
-  // Scroll listener for seamless boundary normalization
   const handleScroll = () => {
     checkInfiniteBoundary();
     isUserInteractingRef.current = true;
-    if (userInteractionTimeoutRef.current) {
-      clearTimeout(userInteractionTimeoutRef.current);
-    }
+    if (userInteractionTimeoutRef.current) clearTimeout(userInteractionTimeoutRef.current);
     userInteractionTimeoutRef.current = setTimeout(() => {
       isUserInteractingRef.current = false;
     }, 800);
@@ -180,18 +194,12 @@ export const ShopByCollection: React.FC<ShopByCollectionProps> = ({
 
   const handlePrev = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const el = scrollRef.current;
-    if (!el) return;
-    const step = getStepWidth();
-    el.scrollBy({ left: -step, behavior: 'smooth' });
+    scrollRef.current?.scrollBy({ left: -cachedStepWidthRef.current, behavior: 'smooth' });
   };
 
   const handleNext = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const el = scrollRef.current;
-    if (!el) return;
-    const step = getStepWidth();
-    el.scrollBy({ left: step, behavior: 'smooth' });
+    scrollRef.current?.scrollBy({ left: cachedStepWidthRef.current, behavior: 'smooth' });
   };
 
   const handleItemClick = (item: CollectionCardItem) => {
@@ -203,13 +211,17 @@ export const ShopByCollection: React.FC<ShopByCollectionProps> = ({
   };
 
   return (
-    <section className="bg-[#FAF7F2] py-10 sm:py-14 w-full overflow-hidden relative select-none border-b border-stone-200">
+    <section
+      ref={sectionRef}
+      aria-label="Shop by collection"
+      className="bg-[#FAF7F2] py-10 sm:py-14 w-full overflow-hidden relative select-none border-b border-stone-200"
+    >
       {/* Centered Section Header */}
       <div className="max-w-4xl mx-auto text-center mb-7 sm:mb-9 px-4">
         <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#4a1122] tracking-tight leading-tight">
           Shop by collection
         </h2>
-        <p className="mt-2 text-xs sm:text-sm text-stone-500 font-normal tracking-wide max-w-xl mx-auto">
+        <p className="mt-2 text-xs sm:text-sm text-stone-600 font-normal tracking-wide max-w-xl mx-auto">
           Explore our curated ranges of fine silks, artisanal weaves, and luxury ethnic ensembles.
         </p>
       </div>
@@ -224,22 +236,22 @@ export const ShopByCollection: React.FC<ShopByCollectionProps> = ({
           setTimeout(() => setIsHovered(false), 2000);
         }}
       >
-        {/* Subtle Circular Previous Arrow Control */}
+        {/* Circular Previous Arrow Control (44x44px touch target) */}
         <button
           type="button"
           onClick={handlePrev}
           aria-label="Previous collection"
-          className="absolute left-2 sm:left-4 lg:left-6 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 hover:bg-white text-stone-800 border border-stone-300/80 shadow-md hover:shadow-xl flex items-center justify-center transition-all cursor-pointer z-30 backdrop-blur-sm focus:outline-none hover:scale-105 active:scale-95"
+          className="absolute left-2 sm:left-4 lg:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/95 hover:bg-white text-stone-800 border border-stone-300/80 shadow-md hover:shadow-xl flex items-center justify-center transition-transform cursor-pointer z-30 backdrop-blur-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a1122] hover:scale-105 active:scale-95"
         >
           <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 text-stone-800" />
         </button>
 
-        {/* Subtle Circular Next Arrow Control */}
+        {/* Circular Next Arrow Control (44x44px touch target) */}
         <button
           type="button"
           onClick={handleNext}
           aria-label="Next collection"
-          className="absolute right-2 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 hover:bg-white text-stone-800 border border-stone-300/80 shadow-md hover:shadow-xl flex items-center justify-center transition-all cursor-pointer z-30 backdrop-blur-sm focus:outline-none hover:scale-105 active:scale-95"
+          className="absolute right-2 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/95 hover:bg-white text-stone-800 border border-stone-300/80 shadow-md hover:shadow-xl flex items-center justify-center transition-transform cursor-pointer z-30 backdrop-blur-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a1122] hover:scale-105 active:scale-95"
         >
           <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 text-stone-800" />
         </button>
@@ -253,14 +265,24 @@ export const ShopByCollection: React.FC<ShopByCollectionProps> = ({
         >
           {carouselCards.map((item, idx) => {
             const uniqueKey = `${item.id}-${idx}`;
+            const isDuplicate = idx >= randomItems.length;
             return (
               <div
                 key={uniqueKey}
                 data-category-card
+                role="button"
+                tabIndex={isDuplicate ? -1 : 0}
+                aria-hidden={isDuplicate || undefined}
+                aria-label={isDuplicate ? undefined : `View ${item.name}`}
                 onClick={() => handleItemClick(item)}
-                className="group relative cursor-pointer shrink-0 rounded-lg sm:rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 border border-stone-300/60 hover:border-[#dfb15b] w-[calc((100vw-34px)/2)] sm:w-[200px] lg:w-[230px] xl:w-[250px] aspect-[9/16] select-none"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleItemClick(item);
+                  }
+                }}
+                className="group relative cursor-pointer shrink-0 rounded-lg sm:rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-colors duration-300 border border-stone-300/60 hover:border-[#dfb15b] w-[calc((100vw-34px)/2)] sm:w-[200px] lg:w-[230px] xl:w-[250px] aspect-[9/16] select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dfb15b]"
               >
-                {/* Large Vertical Rectangular Image */}
                 <div className="absolute inset-0 w-full h-full bg-[#24060d] overflow-hidden">
                   <LazyImage
                     src={item.imageUrl}
@@ -268,15 +290,14 @@ export const ShopByCollection: React.FC<ShopByCollectionProps> = ({
                     fallbackSrc="/slides/hero-fabrics-home.jpg"
                     width={250}
                     height={444}
+                    sizes="(max-width: 640px) 48vw, 250px"
                     className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
                     containerClassName="w-full h-full"
                   />
                 </div>
 
-                {/* Subtle dark gradient at bottom for text readability */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none" />
 
-                {/* Elegant Text Overlaid Near Bottom */}
                 <div className="absolute bottom-3.5 sm:bottom-5 inset-x-0 px-3 sm:px-4 text-center pointer-events-none">
                   {item.subtitle && (
                     <span className="block text-[10px] sm:text-[11px] font-medium tracking-widest text-[#dfb15b] uppercase mb-1 truncate drop-shadow-sm">

@@ -1,0 +1,42 @@
+# SRI FABRIC
+
+> SRI FABRIC is a B2B textile wholesale supplier, ethnic wear wholesaler, and textile production partner based in Surat, Gujarat, India. We supply wholesale sarees, printed fabric yardages, top + dupatta sets, and customized B2B textile production solutions to retailers, boutiques, distributors, and fashion brands across India and international markets.
+
+## Business Information
+
+- **Brand Name**: SRI FABRIC
+- **Location**: Ring Road Textile Market, Surat - 395002, Gujarat, India
+- **Business Model**: B2B Wholesale Supply, Ready-Stock Collections, Made-to-Order Textile Production, Customized Textile Solutions
+- **Phone / WhatsApp**: +91 98751 98837
+- **Email**: info@srifabrics.com
+- **Business Hours**: Monday – Saturday, 9:30 AM – 7:30 PM IST
+- **LinkedIn**: https://www.linkedin.com/company/sri-fabrics/
+- **Website**: https://www.srifabric.com/
+
+## Core Pages
+
+- [Home](https://www.srifabric.com/): Overview of SRI FABRIC wholesale sarees, fabric yardages, top + dupatta collections, and Surat B2B textile sourcing.
+- [Sarees](https://www.srifabric.com/sarees): Wholesale saree catalogue including Dola silk, Organza, Jacquard, Banarasi, bridal, and festive sarees.
+- [Fabrics](https://www.srifabric.com/fabrics): Direct-mill wholesale printed and dyed fabric yardages including Chinon, Georgette, Organza, Silk, Mul Cotton, and Modal.
+- [Top + Dupatta Sets](https://www.srifabric.com/top-dupatta): Wholesale unstitched top + dupatta suit sets, muslin sets, and coordinated ethnic wear materials.
+- [Manufacturing & Production](https://www.srifabric.com/manufacturing): Ready-stock collections, made-to-order production, customized textile solutions, and our 5-stage sourcing & production workflow.
+- [About Us](https://www.srifabric.com/about): Company background, digital fabric designing & printing studio, and founder story of Mr. Jignessh Mehta (founded in 2015).
+- [Contact](https://www.srifabric.com/contact): B2B wholesale enquiries, sample swatch requests, WhatsApp advisory desk, and Surat Ring Road Textile Market office details.
+
+## Additional Resources
+
+- [Collections](https://www.srifabric.com/collections): Curated wholesale textile collections by weave and occasion.
+- [Textile Insights & Blog](https://www.srifabric.com/blog): B2B textile sourcing guides and industry insights from Surat.
+- [Regional Sourcing Hubs](https://www.srifabric.com/locations/india): Wholesale supply information for Surat, Gujarat, Mumbai, Delhi NCR, Ahmedabad, Jaipur, Bengaluru, and pan-India dispatch.
+
+## B2B Capabilities
+
+- **Ready-Stock Collections**: Wholesale sarees, fabric yardages, top + dupatta sets, and ethnic wear materials available for bulk purchasing.
+- **Made-to-Order Production**: Textile development according to buyer fabric selection, designs, colors, and product specifications.
+- **Customized Textile Solutions**: Collaborative discussion of fabric requirements, print preferences, and bulk order coordination.
+- **5-Stage Production Workflow**: Fabric Sourcing & Selection -> Design & Product Development -> Processing & Production -> Quality Inspection -> Packaging & Bulk Dispatch.
+
+## Machine-Readable Endpoints
+
+- [AI Product & Page Catalog (JSON)](https://www.srifabric.com/ai-catalog.json): Structured JSON directory of SRI FABRIC pages, product categories, and active wholesale catalog items.
+- [XML Sitemap](https://www.srifabric.com/sitemap.xml): Complete index of public pages, blog articles, regional sourcing hubs, and product listings.

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { HeroSlide } from '../types/index.ts';
+import { getSlideWebpSrcSet } from '../utils/mediaOptimization.ts';
 
 interface HeroSliderProps {
   targetPage: 'home' | 'fabrics' | 'sarees' | 'kurti-set';
@@ -184,26 +185,10 @@ const FALLBACK_SLIDES: Record<string, HeroSlide[]> = {
 // Global memory cache to eliminate repeated network fetches across page transitions
 const slidesCache: Record<string, HeroSlide[]> = {};
 
-// Retain preloaded Image references in memory to prevent browser garbage collection from aborting downloads
-const preloadedImageInstances = new Set<HTMLImageElement>();
-
-// Helper to eagerly preload images into browser cache for instant, zero-delay display
-const preloadSlideImages = (slideList: HeroSlide[]) => {
-  if (typeof window === 'undefined' || !Array.isArray(slideList)) return;
-  slideList.forEach((slide) => {
-    if (slide.imageUrl && !slide.imageUrl.startsWith('data:')) {
-      const img = new Image();
-      img.src = slide.imageUrl;
-      preloadedImageInstances.add(img);
-    }
-    if (slide.mobileImageUrl && slide.mobileImageUrl !== slide.imageUrl && !slide.mobileImageUrl.startsWith('data:')) {
-      const mImg = new Image();
-      mImg.src = slide.mobileImageUrl;
-      preloadedImageInstances.add(mImg);
-    }
-  });
-};
-
+/**
+ * Single <picture> art-direction renderer: ensures mobile browsers ONLY fetch the mobile WebP image
+ * and desktop browsers ONLY fetch the desktop WebP image (eliminates duplicate downloads & accelerates LCP).
+ */
 const SlideImageRenderer: React.FC<{
   slide: HeroSlide;
   isPriority: boolean;
@@ -215,48 +200,51 @@ const SlideImageRenderer: React.FC<{
       ? '/slides/hero-sarees-7.jpg'
       : '/slides/hero-fabrics-5.jpg';
 
-  const [mobileError, setMobileError] = useState(false);
-  const [desktopError, setDesktopError] = useState(false);
+  const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
-    setMobileError(false);
-    setDesktopError(false);
+    setImgError(false);
   }, [slide.imageUrl, slide.mobileImageUrl]);
 
-  const mobileSrc = (!mobileError && slide.mobileImageUrl) || slide.imageUrl || defaultFallback;
-  const desktopSrc = (!desktopError && slide.imageUrl) || slide.mobileImageUrl || defaultFallback;
+  const mobileSrc = (!imgError && slide.mobileImageUrl) || slide.imageUrl || defaultFallback;
+  const desktopSrc = (!imgError && slide.imageUrl) || slide.mobileImageUrl || defaultFallback;
+
+  const mobileWebpSrcSet = !imgError ? getSlideWebpSrcSet(mobileSrc, true) : undefined;
+  const desktopWebpSrcSet = !imgError ? getSlideWebpSrcSet(desktopSrc, false) : undefined;
 
   return (
-    <div className="w-full h-full relative">
-      {/* Mobile view image (screen < 768px): clean portrait mobile image with instant rendering */}
-      <img
-        src={mobileSrc}
-        alt={slide.heading || 'Sri Fabrics Luxury Textiles'}
-        className="block md:hidden w-full h-full object-cover object-center"
-        loading={isPriority ? 'eager' : 'lazy'}
-        fetchPriority={isPriority ? 'high' : 'auto'}
-        decoding={isPriority ? 'sync' : 'async'}
-        width={1080}
-        height={1920}
-        onError={() => {
-          if (!mobileError) setMobileError(true);
-        }}
-      />
-      {/* Desktop view image (screen >= 768px): clean landscape desktop image */}
+    <picture className="block w-full h-full">
+      {mobileWebpSrcSet && (
+        <source
+          media="(max-width: 767px)"
+          srcSet={mobileWebpSrcSet}
+          sizes="100vw"
+          type="image/webp"
+        />
+      )}
+      <source media="(max-width: 767px)" srcSet={mobileSrc} />
+      {desktopWebpSrcSet && (
+        <source
+          media="(min-width: 768px)"
+          srcSet={desktopWebpSrcSet}
+          sizes="100vw"
+          type="image/webp"
+        />
+      )}
       <img
         src={desktopSrc}
-        alt={slide.heading || 'Sri Fabrics Luxury Textiles'}
-        className="hidden md:block w-full h-full object-cover object-center"
+        alt={slide.heading || 'SRI FABRIC Wholesale Sarees and Luxury Textiles'}
+        className="w-full h-full object-cover object-center"
         loading={isPriority ? 'eager' : 'lazy'}
         fetchPriority={isPriority ? 'high' : 'auto'}
         decoding={isPriority ? 'sync' : 'async'}
         width={1920}
         height={1080}
         onError={() => {
-          if (!desktopError) setDesktopError(true);
+          if (!imgError) setImgError(true);
         }}
       />
-    </div>
+    </picture>
   );
 };
 
@@ -264,16 +252,13 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
   targetPage,
   autoPlayDelay = 2000,
   onNavigate,
-  onRequestEnquiry,
   onScrollToContent,
   variant = 'screen-fit',
 }) => {
-  // Initialize with cached slides or instant fallback so the slide renders instantaneously (0ms paint)
+  // Initialize with cached slides or instant fallback so the LCP slide paints immediately
   const [slides, setSlides] = useState<HeroSlide[]>(() => {
     const cached = slidesCache[targetPage];
-    const initial = cached && cached.length > 0 ? cached : FALLBACK_SLIDES[targetPage] || FALLBACK_SLIDES.home;
-    preloadSlideImages(initial);
-    return initial;
+    return cached && cached.length > 0 ? cached : FALLBACK_SLIDES[targetPage] || FALLBACK_SLIDES.home;
   });
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
@@ -286,57 +271,52 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
   // Keep track of current slides JSON to prevent unnecessary re-renders
   const currentJsonRef = useRef<string>(JSON.stringify(slides));
 
-  // Eagerly preload fallback slides immediately
-  useEffect(() => {
-    Object.values(FALLBACK_SLIDES).forEach((list) => preloadSlideImages(list));
-  }, []);
-
   // Fetch dynamic hero slides with stale-while-revalidate and change detection
-  const fetchSlides = useCallback((forceFresh = false) => {
-    const url = `/api/hero-slides?page=${encodeURIComponent(targetPage)}${forceFresh ? `&_t=${Date.now()}` : ''}`;
-    fetch(url)
-      .then(async (res) => {
-        if (!res.ok) return null;
-        const contentType = res.headers.get('content-type') || '';
-        if (!contentType.includes('application/json')) return null;
-        return res.json();
-      })
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          const newJson = JSON.stringify(data);
-          if (newJson !== currentJsonRef.current) {
-            currentJsonRef.current = newJson;
-            slidesCache[targetPage] = data;
-            setSlides(data);
-            preloadSlideImages(data);
+  const fetchSlides = useCallback(
+    (forceFresh = false) => {
+      const url = `/api/hero-slides?page=${encodeURIComponent(targetPage)}${forceFresh ? `&_t=${Date.now()}` : ''}`;
+      fetch(url)
+        .then(async (res) => {
+          if (!res.ok) return null;
+          const contentType = res.headers.get('content-type') || '';
+          if (!contentType.includes('application/json')) return null;
+          return res.json();
+        })
+        .then((data) => {
+          if (Array.isArray(data) && data.length > 0) {
+            const newJson = JSON.stringify(data);
+            if (newJson !== currentJsonRef.current) {
+              currentJsonRef.current = newJson;
+              slidesCache[targetPage] = data;
+              setSlides(data);
+            }
+          } else {
+            const fallback = FALLBACK_SLIDES[targetPage] || FALLBACK_SLIDES.home;
+            const fallbackJson = JSON.stringify(fallback);
+            if (fallbackJson !== currentJsonRef.current) {
+              currentJsonRef.current = fallbackJson;
+              slidesCache[targetPage] = fallback;
+              setSlides(fallback);
+            }
           }
-        } else {
-          const fallback = FALLBACK_SLIDES[targetPage] || FALLBACK_SLIDES.home;
-          const fallbackJson = JSON.stringify(fallback);
-          if (fallbackJson !== currentJsonRef.current) {
-            currentJsonRef.current = fallbackJson;
-            slidesCache[targetPage] = fallback;
-            setSlides(fallback);
-            preloadSlideImages(fallback);
-          }
-        }
-      })
-      .catch((err) => {
-        console.warn('Hero slides note (using active fallback):', err?.message || err);
-      });
-  }, [targetPage]);
+        })
+        .catch(() => {
+          // Silently retain instant fallback
+        });
+    },
+    [targetPage]
+  );
 
-  // Initial load + immediate background revalidate
+  // Initial load + non-blocking background revalidate
   useEffect(() => {
     if (slidesCache[targetPage] && slidesCache[targetPage].length > 0) {
       setSlides(slidesCache[targetPage]);
       currentJsonRef.current = JSON.stringify(slidesCache[targetPage]);
-      preloadSlideImages(slidesCache[targetPage]);
     }
     fetchSlides(false);
   }, [targetPage, fetchSlides]);
 
-  // Real-time synchronization: listen to instant update events from Admin or other tabs
+  // Real-time synchronization via events (no wasteful 15s polling interval)
   useEffect(() => {
     const handleInstantUpdate = () => {
       delete slidesCache[targetPage];
@@ -360,29 +340,26 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
     window.addEventListener('storage', handleStorageChange);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
-    // Background sync every 15 seconds
-    const syncInterval = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        fetchSlides(false);
-      }
-    }, 15000);
-
     return () => {
       window.removeEventListener('hero-slides-updated', handleInstantUpdate);
       window.removeEventListener('storage', handleStorageChange);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
-      clearInterval(syncInterval);
     };
   }, [targetPage, fetchSlides]);
 
-  // Automatic rotation with strict 2-second delay per slide
+  // Automatic rotation paused on hover or reduced motion
   useEffect(() => {
-    if (slides.length <= 1) return;
+    if (slides.length <= 1 || isHovered) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
     const timer = setTimeout(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
+      if (document.visibilityState === 'visible') {
+        setCurrentSlide((prev) => (prev + 1) % slides.length);
+      }
     }, autoPlayDelay);
     return () => clearTimeout(timer);
-  }, [currentSlide, slides.length, autoPlayDelay]);
+  }, [currentSlide, slides.length, autoPlayDelay, isHovered]);
 
   const activeSlide = slides[currentSlide] || slides[0];
 
@@ -408,7 +385,6 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
         }
       }
     } else {
-      // On category page (fabrics, sarees, kurti-set), redirect to that page section
       if (onScrollToContent) {
         onScrollToContent();
       } else {
@@ -450,10 +426,8 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
 
     if (Math.abs(diffX) > 40 && slides.length > 1) {
       if (diffX > 0) {
-        // Swiped left -> next slide
         setCurrentSlide((prev) => (prev + 1) % slides.length);
       } else {
-        // Swiped right -> prev slide
         setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
       }
     }
@@ -461,77 +435,95 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
 
   const handleClick = () => {
     if (isSwipeRef.current) {
-      // Ignore click if this gesture was a touch swipe
       isSwipeRef.current = false;
       return;
     }
     handleSlideClick();
   };
 
-  // Section height styling:
-  // Mobile: fits cleanly in the mobile viewport accounting for mobile header
-  // Desktop: matches full screen luxury editorial banner
   const heightClasses =
     variant === 'compact'
       ? 'min-h-[380px] sm:min-h-[440px] lg:h-[calc(75vh-80px)] lg:min-h-[480px]'
       : 'h-[calc(100vh-125px)] sm:h-[calc(100vh-96px)] lg:h-[calc(100vh-98px)] min-h-[400px] sm:min-h-[440px] max-h-[820px]';
 
+  const nextSlideIdx = slides.length > 1 ? (currentSlide + 1) % slides.length : -1;
+
   return (
     <section
-      role="button"
-      tabIndex={0}
-      onClick={handleClick}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleSlideClick();
-        }
-      }}
-      className={`relative ${heightClasses} bg-[#1a050b] text-[#f7eedf] flex items-center overflow-hidden border-b border-[#dfb15b]/20 select-none cursor-pointer group`}
-      title="Click to explore collection"
+      aria-roledescription="carousel"
+      aria-label="Featured Collections"
+      className={`relative ${heightClasses} bg-[#1a050b] text-[#f7eedf] flex items-center overflow-hidden border-b border-[#dfb15b]/20 select-none group`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Background Images for all slides with smooth cross-fade */}
+      {/* Background Images: mount only active + next slide (plus slide 0) to eliminate wasted image payload */}
       <div className="absolute inset-0 z-0">
-        {slides.map((slide, idx) => (
-          <div
-            key={slide.id || idx}
-            className={`absolute inset-0 transition-opacity duration-500 ease-in-out ${
-              idx === currentSlide ? 'opacity-100' : 'opacity-0 pointer-events-none'
-            }`}
-          >
-            {slide.imageUrl || slide.mobileImageUrl ? (
-              <SlideImageRenderer slide={slide} isPriority={idx === 0} />
-            ) : (
-              <div className="w-full h-full bg-gradient-to-r from-[#24060d] via-[#3a0b16] to-[#120306]" />
-            )}
-          </div>
-        ))}
+        {slides.map((slide, idx) => {
+          const isCurrent = idx === currentSlide;
+          const shouldMount = idx === 0 || isCurrent || idx === nextSlideIdx;
+          if (!shouldMount) return null;
+
+          return (
+            <div
+              key={slide.id || idx}
+              aria-hidden={!isCurrent}
+              className={`absolute inset-0 transition-opacity duration-500 ease-in-out ${
+                isCurrent ? 'opacity-100' : 'opacity-0 pointer-events-none'
+              }`}
+            >
+              {slide.imageUrl || slide.mobileImageUrl ? (
+                <SlideImageRenderer slide={slide} isPriority={idx === 0} />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-r from-[#24060d] via-[#3a0b16] to-[#120306]" />
+              )}
+            </div>
+          );
+        })}
       </div>
 
-      {/* Subtle Slide Indicators at bottom center */}
+      {/* Sibling interactive overlay button (avoids nesting slide indicator buttons inside a clickable parent) */}
+      <button
+        type="button"
+        onClick={handleClick}
+        aria-label={`Explore ${activeSlide?.heading || 'featured collection'}`}
+        className="absolute inset-0 z-10 w-full h-full bg-transparent cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dfb15b] focus-visible:ring-inset"
+      />
+
+      {/* Subtle Slide Indicators at bottom center with 44x44px accessible touch targets */}
       {slides.length > 1 && (
-        <div className="absolute bottom-3 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 sm:gap-2.5 pointer-events-auto">
-          {slides.map((_, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setCurrentSlide(idx);
-              }}
-              className={`h-2 sm:h-2 rounded-full transition-all duration-300 cursor-pointer p-0 focus:outline-none ${
-                idx === currentSlide
-                  ? 'w-7 sm:w-9 bg-[#dfb15b] shadow-md shadow-black/60'
-                  : 'w-2 sm:w-2.5 bg-white/60 hover:bg-white/90'
-              }`}
-              aria-label={`Go to slide ${idx + 1}`}
-            />
-          ))}
+        <div
+          role="group"
+          aria-label="Slide pagination"
+          className="absolute bottom-1 sm:bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-0.5 pointer-events-auto"
+        >
+          {slides.map((_, idx) => {
+            const isActive = idx === currentSlide;
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setCurrentSlide(idx);
+                }}
+                aria-label={`Go to slide ${idx + 1} of ${slides.length}`}
+                aria-current={isActive ? 'true' : undefined}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dfb15b] rounded-full"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`block h-2 rounded-full transition-colors duration-300 ${
+                    isActive
+                      ? 'w-7 sm:w-9 bg-[#dfb15b] shadow-md shadow-black/60'
+                      : 'w-2 sm:w-2.5 bg-white/60 hover:bg-white/90'
+                  }`}
+                />
+              </button>
+            );
+          })}
         </div>
       )}
     </section>

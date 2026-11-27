@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ShopTheLookItem } from '../types/index.ts';
 import { DEFAULT_SHOP_THE_LOOK_ITEMS } from '../data/shopTheLook.ts';
+import {
+  claimActiveVideo,
+  getResponsiveImageConfig,
+  optimizeCloudinaryVideoUrl,
+  releaseActiveVideo,
+} from '../utils/mediaOptimization.ts';
 
 interface ShopTheLookProps {
   onNavigate?: (path: string) => void;
@@ -10,7 +16,8 @@ interface ShopTheLookProps {
 interface ReelCardProps {
   item: ShopTheLookItem;
   onClick: () => void;
-  isNearViewport: boolean;
+  isActiveVideo: boolean;
+  onActivate: () => void;
 }
 
 const isImage = (url?: string) => {
@@ -18,62 +25,21 @@ const isImage = (url?: string) => {
   return !url.endsWith('.mp4') && !url.includes('.mp4') && !url.includes('/video/');
 };
 
-const ReelCard: React.FC<ReelCardProps> = ({ item, onClick, isNearViewport }) => {
+const ReelCard: React.FC<ReelCardProps> = ({ item, onClick, isActiveVideo, onActivate }) => {
   const [videoError, setVideoError] = useState(false);
   const [videoLoaded, setVideoLoaded] = useState(false);
-  const [isCardInView, setIsCardInView] = useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const posterImage = isImage(item.posterUrl) ? item.posterUrl : undefined;
-
-  // Individual card intersection observer: only buffer video when card is approaching view
-  useEffect(() => {
-    if (!isNearViewport) return;
-    const el = cardRef.current;
-    if (!el) return;
-
-    if (typeof IntersectionObserver === 'undefined') {
-      setIsCardInView(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const [entry] = entries;
-        if (entry.isIntersecting) {
-          setIsCardInView(true);
-          const video = videoRef.current;
-          if (video) {
-            video.muted = true;
-            video.defaultMuted = true;
-            const playPromise = video.play();
-            if (playPromise !== undefined) {
-              playPromise.catch(() => {
-                video.muted = true;
-                video.play().catch(() => {});
-              });
-            }
-          }
-        } else {
-          // Pause offscreen video to save bandwidth & GPU
-          const video = videoRef.current;
-          if (video && !video.paused) {
-            video.pause();
-          }
-        }
-      },
-      { rootMargin: '300px 100px', threshold: 0.05 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [isNearViewport]);
+  const rawPoster = isImage(item.posterUrl) ? item.posterUrl : undefined;
+  const posterImage = rawPoster ? getResponsiveImageConfig(rawPoster).src || rawPoster : undefined;
+  const optimizedVideoUrl = optimizeCloudinaryVideoUrl(item.videoUrl);
 
   useEffect(() => {
-    if (isCardInView && !videoError) {
-      const video = videoRef.current;
-      if (!video) return;
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (isActiveVideo && !videoError) {
+      claimActiveVideo(video);
       video.muted = true;
       video.defaultMuted = true;
       const playPromise = video.play();
@@ -83,17 +49,34 @@ const ReelCard: React.FC<ReelCardProps> = ({ item, onClick, isNearViewport }) =>
           video.play().catch(() => {});
         });
       }
+    } else if (!video.paused) {
+      video.pause();
+      releaseActiveVideo(video);
     }
-  }, [isCardInView, item.videoUrl, videoError]);
+
+    return () => {
+      releaseActiveVideo(video);
+    };
+  }, [isActiveVideo, videoError]);
 
   return (
     <div
-      ref={cardRef}
+      role="button"
+      tabIndex={0}
+      aria-label={`Explore ${item.title} saree collection`}
       onClick={onClick}
-      className="relative shrink-0 w-[215px] sm:w-[235px] md:w-[250px] aspect-[9/16] rounded-[16px] sm:rounded-[18px] overflow-hidden bg-[#1f0910] shadow-2xl cursor-pointer group transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_20px_45px_rgba(0,0,0,0.8)]"
+      onMouseEnter={onActivate}
+      onFocus={onActivate}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      className="relative shrink-0 w-[215px] sm:w-[235px] md:w-[250px] aspect-[9/16] rounded-[16px] sm:rounded-[18px] overflow-hidden bg-[#1f0910] shadow-2xl cursor-pointer group transition-transform duration-300 hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dfb15b]"
       style={{ userSelect: 'none' }}
     >
-      {/* Background Poster Image - Instant zero-CLS display with native lazy loading */}
+      {/* Background Lightweight WebP Poster Image */}
       {posterImage && (
         <img
           src={posterImage}
@@ -101,26 +84,29 @@ const ReelCard: React.FC<ReelCardProps> = ({ item, onClick, isNearViewport }) =>
           width={250}
           height={444}
           className={`absolute inset-0 w-full h-full object-cover rounded-[16px] sm:rounded-[18px] pointer-events-none transition-opacity duration-500 ${
-            videoLoaded ? 'opacity-0' : 'opacity-100'
+            isActiveVideo && videoLoaded ? 'opacity-0' : 'opacity-100'
           }`}
           loading="lazy"
           decoding="async"
         />
       )}
 
-      {/* HTML5 Autoplaying Looping Fashion Video - Lazy loaded when card nears viewport */}
-      {isNearViewport && isCardInView && !videoError && (
+      {/* Only mount & play video on the single active reel in viewport to save bandwidth & prevent simultaneous decoding */}
+      {isActiveVideo && !videoError && (
         <video
           ref={videoRef}
-          src={item.videoUrl}
+          src={optimizedVideoUrl}
           poster={posterImage}
           autoPlay
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="none"
           onLoadedData={() => setVideoLoaded(true)}
-          onPlaying={() => setVideoLoaded(true)}
+          onPlaying={() => {
+            claimActiveVideo(videoRef.current);
+            setVideoLoaded(true);
+          }}
           onError={() => setVideoError(true)}
           className={`absolute inset-0 w-full h-full object-cover rounded-[16px] sm:rounded-[18px] pointer-events-none transition-opacity duration-500 ${
             videoLoaded ? 'opacity-100' : 'opacity-0'
@@ -131,14 +117,17 @@ const ReelCard: React.FC<ReelCardProps> = ({ item, onClick, isNearViewport }) =>
   );
 };
 
-export const ShopTheLook: React.FC<ShopTheLookProps> = ({ onNavigate, onRequestEnquiry }) => {
+export const ShopTheLook: React.FC<ShopTheLookProps> = ({ onNavigate }) => {
   const [items, setItems] = useState<ShopTheLookItem[]>(DEFAULT_SHOP_THE_LOOK_ITEMS);
   const sectionRef = useRef<HTMLElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const set1Ref = useRef<HTMLDivElement>(null);
-  const [isNearViewport, setIsNearViewport] = useState(false);
+  const cachedSetWidthRef = useRef<number>(0);
 
+  const [isSectionInView, setIsSectionInView] = useState(false);
+  const [activeReelKey, setActiveReelKey] = useState<string | null>(null);
   const [isHovered, setIsHovered] = useState(false);
+
   const isDraggingRef = useRef(false);
   const startXRef = useRef(0);
   const scrollLeftStartRef = useRef(0);
@@ -165,75 +154,84 @@ export const ShopTheLook: React.FC<ShopTheLookProps> = ({ onNavigate, onRequestE
     };
   }, []);
 
-  // Intersection Observer to lazy load fashion videos only when section nears viewport
+  // Track section viewport visibility: pause rAF & video playback completely when outside viewport
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
 
     if (typeof IntersectionObserver === 'undefined') {
-      setIsNearViewport(true);
+      setIsSectionInView(true);
       return;
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
         const [entry] = entries;
-        if (entry.isIntersecting) {
-          setIsNearViewport(true);
-          observer.disconnect();
-        }
+        setIsSectionInView(entry.isIntersecting);
       },
-      { rootMargin: '350px' }
+      { rootMargin: '80px 0px', threshold: 0.05 }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  // Initialize scroll position to Set 2 (middle set) so users can scroll left or right infinitely
+  // Default active video to the first visible reel when section enters view; clear when out of view
   useEffect(() => {
-    const el = scrollRef.current;
+    if (!isSectionInView) {
+      setActiveReelKey(null);
+      return;
+    }
+    if (!activeReelKey && items.length > 0) {
+      setActiveReelKey(`set1-${items[0].id}`);
+    }
+  }, [isSectionInView, activeReelKey, items]);
+
+  // Measure set1 width once & on resize via ResizeObserver (eliminates forced reflows in rAF/scroll)
+  useEffect(() => {
     const set1 = set1Ref.current;
-    if (!el || !set1) return;
+    if (!set1) return;
 
-    const timer = setTimeout(() => {
-      const setWidth = set1.offsetWidth;
-      if (setWidth > 0) {
-        el.scrollLeft = setWidth;
-      }
-    }, 50);
+    const measure = () => {
+      cachedSetWidthRef.current = set1.offsetWidth;
+    };
+    measure();
 
-    return () => clearTimeout(timer);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          cachedSetWidthRef.current = entry.contentRect.width;
+        }
+      });
+      ro.observe(set1);
+      return () => ro.disconnect();
+    }
   }, [items]);
 
-  // Handle continuous smooth infinite marquee drift
+  // Smooth infinite marquee drift — ONLY runs while section is visible in viewport
   useEffect(() => {
+    if (!isSectionInView || isHovered) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
     let animationFrameId: number;
     let lastTime = performance.now();
-    const SPEED = 38; // Pixels per second for smooth, luxurious drift
+    const SPEED = 38;
 
     const tick = (currentTime: number) => {
-      const dt = (currentTime - lastTime) / 1000;
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
       lastTime = currentTime;
 
       const el = scrollRef.current;
-      const set1 = set1Ref.current;
+      const setWidth = cachedSetWidthRef.current;
 
-      if (el && set1) {
-        const setWidth = set1.offsetWidth;
-        const prefersReducedMotion =
-          typeof window !== 'undefined' &&
-          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (el && setWidth > 0 && !isInteractingRef.current && document.visibilityState === 'visible') {
+        el.scrollLeft += SPEED * dt;
 
-        if (!isHovered && !isInteractingRef.current && !prefersReducedMotion && setWidth > 0) {
-          el.scrollLeft += SPEED * dt;
-
-          // Infinite seamless right-to-left wrap
-          if (el.scrollLeft >= setWidth * 2) {
-            el.scrollLeft -= setWidth;
-          } else if (el.scrollLeft <= 0) {
-            el.scrollLeft += setWidth;
-          }
+        // Seamless 2-set infinite wrap
+        if (el.scrollLeft >= setWidth) {
+          el.scrollLeft -= setWidth;
         }
       }
 
@@ -242,21 +240,18 @@ export const ShopTheLook: React.FC<ShopTheLookProps> = ({ onNavigate, onRequestE
 
     animationFrameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animationFrameId);
-  }, [isHovered]);
+  }, [isSectionInView, isHovered]);
 
-  // Manual scroll event wrap check
+  // Manual scroll wrap check using cached width (zero forced reflow)
   const handleScroll = useCallback(() => {
     const el = scrollRef.current;
-    const set1 = set1Ref.current;
-    if (!el || !set1) return;
+    const setWidth = cachedSetWidthRef.current;
+    if (!el || setWidth <= 0) return;
 
-    const setWidth = set1.offsetWidth;
-    if (setWidth > 0) {
-      if (el.scrollLeft >= setWidth * 2) {
-        el.scrollLeft -= setWidth;
-      } else if (el.scrollLeft <= 0) {
-        el.scrollLeft += setWidth;
-      }
+    if (el.scrollLeft >= setWidth) {
+      el.scrollLeft -= setWidth;
+    } else if (el.scrollLeft <= 0 && isInteractingRef.current) {
+      el.scrollLeft += setWidth;
     }
   }, []);
 
@@ -271,9 +266,7 @@ export const ShopTheLook: React.FC<ShopTheLookProps> = ({ onNavigate, onRequestE
     scrollLeftStartRef.current = el.scrollLeft;
     dragDistanceRef.current = 0;
 
-    if (resumeTimeoutRef.current) {
-      clearTimeout(resumeTimeoutRef.current);
-    }
+    if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -291,9 +284,7 @@ export const ShopTheLook: React.FC<ShopTheLookProps> = ({ onNavigate, onRequestE
     if (!isDraggingRef.current) return;
     isDraggingRef.current = false;
 
-    if (resumeTimeoutRef.current) {
-      clearTimeout(resumeTimeoutRef.current);
-    }
+    if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
     resumeTimeoutRef.current = setTimeout(() => {
       isInteractingRef.current = false;
     }, 1200);
@@ -309,9 +300,7 @@ export const ShopTheLook: React.FC<ShopTheLookProps> = ({ onNavigate, onRequestE
     scrollLeftStartRef.current = el.scrollLeft;
     dragDistanceRef.current = 0;
 
-    if (resumeTimeoutRef.current) {
-      clearTimeout(resumeTimeoutRef.current);
-    }
+    if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
   };
 
   const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
@@ -320,18 +309,14 @@ export const ShopTheLook: React.FC<ShopTheLookProps> = ({ onNavigate, onRequestE
   };
 
   const handleTouchEnd = () => {
-    if (resumeTimeoutRef.current) {
-      clearTimeout(resumeTimeoutRef.current);
-    }
+    if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
     resumeTimeoutRef.current = setTimeout(() => {
       isInteractingRef.current = false;
     }, 1500);
   };
 
   const handleCardClick = () => {
-    // If user dragged more than 10px, ignore click (it was a swipe drag)
     if (dragDistanceRef.current > 10) return;
-
     if (onNavigate) {
       onNavigate('/sarees');
     } else {
@@ -340,7 +325,11 @@ export const ShopTheLook: React.FC<ShopTheLookProps> = ({ onNavigate, onRequestE
   };
 
   return (
-    <section ref={sectionRef} className="bg-[#18060b] py-14 sm:py-20 lg:py-24 overflow-hidden relative select-none">
+    <section
+      ref={sectionRef}
+      aria-label="Shop The Look"
+      className="bg-[#18060b] py-14 sm:py-20 lg:py-24 overflow-hidden relative select-none"
+    >
       {/* Centered Master White Serif Heading */}
       <div className="text-center mb-8 sm:mb-12 md:mb-14 px-4">
         <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold text-white tracking-normal leading-tight">
@@ -348,7 +337,7 @@ export const ShopTheLook: React.FC<ShopTheLookProps> = ({ onNavigate, onRequestE
         </h2>
       </div>
 
-      {/* Infinite Horizontal Autoplay Video Carousel */}
+      {/* Infinite Horizontal Carousel (2 seamless sets for 33% fewer DOM nodes) */}
       <div
         ref={scrollRef}
         onMouseEnter={() => setIsHovered(true)}
@@ -371,40 +360,36 @@ export const ShopTheLook: React.FC<ShopTheLookProps> = ({ onNavigate, onRequestE
         }}
       >
         <div className="flex items-center shrink-0">
-          {/* Set 1 (Used to compute exact width) */}
+          {/* Set 1 */}
           <div ref={set1Ref} className="flex items-center gap-4 sm:gap-[18px] pr-4 sm:pr-[18px] shrink-0">
-            {items.map((item) => (
-              <ReelCard
-                key={`set1-${item.id}`}
-                item={item}
-                onClick={handleCardClick}
-                isNearViewport={isNearViewport}
-              />
-            ))}
+            {items.map((item) => {
+              const cardKey = `set1-${item.id}`;
+              return (
+                <ReelCard
+                  key={cardKey}
+                  item={item}
+                  onClick={handleCardClick}
+                  isActiveVideo={isSectionInView && activeReelKey === cardKey}
+                  onActivate={() => setActiveReelKey(cardKey)}
+                />
+              );
+            })}
           </div>
 
-          {/* Set 2 (Middle set where user starts) */}
-          <div className="flex items-center gap-4 sm:gap-[18px] pr-4 sm:pr-[18px] shrink-0">
-            {items.map((item) => (
-              <ReelCard
-                key={`set2-${item.id}`}
-                item={item}
-                onClick={handleCardClick}
-                isNearViewport={isNearViewport}
-              />
-            ))}
-          </div>
-
-          {/* Set 3 (Buffer set for forward wrapping) */}
-          <div className="flex items-center gap-4 sm:gap-[18px] pr-4 sm:pr-[18px] shrink-0">
-            {items.map((item) => (
-              <ReelCard
-                key={`set3-${item.id}`}
-                item={item}
-                onClick={handleCardClick}
-                isNearViewport={isNearViewport}
-              />
-            ))}
+          {/* Set 2 (Seamless loop continuation) */}
+          <div aria-hidden="true" className="flex items-center gap-4 sm:gap-[18px] pr-4 sm:pr-[18px] shrink-0">
+            {items.map((item) => {
+              const cardKey = `set2-${item.id}`;
+              return (
+                <ReelCard
+                  key={cardKey}
+                  item={item}
+                  onClick={handleCardClick}
+                  isActiveVideo={isSectionInView && activeReelKey === cardKey}
+                  onActivate={() => setActiveReelKey(cardKey)}
+                />
+              );
+            })}
           </div>
         </div>
       </div>
