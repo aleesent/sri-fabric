@@ -73,8 +73,10 @@ function expressApiPlugin(): Plugin {
       );
 
       server.middlewares.use('/api', (req, res, next) => {
-        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-        res.setHeader('Pragma', 'no-cache');
+        if (!(req.url || '').startsWith('/promotional-media/')) {
+          res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+          res.setHeader('Pragma', 'no-cache');
+        }
         app(req as any, res as any, (err: any) => {
           if (err) {
             res.statusCode = 500;

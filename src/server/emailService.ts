@@ -1,6 +1,7 @@
 import nodemailer from 'nodemailer';
 import { db, isDatabaseConfigured } from '../db/index.ts';
 import { siteSettings } from '../db/schema.ts';
+import { prepareEmailHtmlForDelivery } from './promotionalMedia.ts';
 
 export interface BrevoConfig {
   host: string;
@@ -711,6 +712,17 @@ export interface PromotionalCampaignPayload {
   senderEmail?: string;
   htmlContent: string;
   recipients: string[];
+  publicBaseUrl?: string;
+}
+
+export interface PromotionalTestPayload {
+  toEmail: string;
+  subject: string;
+  preheader?: string;
+  senderName?: string;
+  senderEmail?: string;
+  htmlContent: string;
+  publicBaseUrl?: string;
 }
 
 export interface CampaignSendResult {
@@ -720,6 +732,77 @@ export interface CampaignSendResult {
   successfulRecipients: string[];
   failedRecipients: { email: string; reason: string }[];
   errorLog?: string;
+  normalizedHtml?: string;
+}
+
+export async function sendPromotionalTestEmail(payload: PromotionalTestPayload): Promise<{
+  success: boolean;
+  message: string;
+  details?: any;
+}> {
+  const config = await getBrevoConfig();
+  const recipient = (payload.toEmail || '').trim().toLowerCase();
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!recipient || !emailRegex.test(recipient)) {
+    return {
+      success: false,
+      message: 'Please provide a valid test recipient email address.',
+    };
+  }
+
+  if (!config.isConfigured) {
+    return {
+      success: false,
+      message: 'Brevo credentials are not configured. Please set BREVO_API_KEY or BREVO_SMTP_KEY in environment variables or Site Settings.',
+    };
+  }
+
+  const fromName = payload.senderName?.trim() || config.fromName;
+  const fromEmail = payload.senderEmail?.trim() || config.fromEmail;
+  const unsubUrl = `https://www.srifabric.com/unsubscribe?email=${encodeURIComponent(recipient)}`;
+
+  // Ensure every image in the test email uses a real public HTTPS URL
+  let normalizedHtml = await prepareEmailHtmlForDelivery(payload.htmlContent, payload.publicBaseUrl);
+  if (payload.preheader && !normalizedHtml.includes(payload.preheader)) {
+    normalizedHtml = `
+      <div style="display:none;font-size:1px;color:#ffffff;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">
+        ${payload.preheader}
+      </div>
+      ${normalizedHtml}
+    `;
+  }
+  normalizedHtml = normalizedHtml
+    .replace(/{{name}}/g, 'Valued Partner')
+    .replace(/{{company}}/g, 'Boutique Client')
+    .replace(/{{email}}/g, recipient)
+    .replace(/{{unsubscribe_url}}/g, unsubUrl);
+
+  const subject = payload.subject?.trim()
+    ? `[TEST] ${payload.subject.trim()}`
+    : '[TEST] SRI FABRIC Promotional Campaign Preview';
+
+  const result = await dispatchEmail({
+    to: recipient,
+    subject,
+    html: normalizedHtml,
+    fromName,
+    fromEmail,
+  });
+
+  if (result.success) {
+    return {
+      success: true,
+      message: `Promotional test email sent to ${recipient} via ${result.method}.`,
+      details: result,
+    };
+  }
+
+  return {
+    success: false,
+    message: result.error || 'Failed to send promotional test email.',
+    details: result.diagnostic,
+  };
 }
 
 export async function sendPromotionalCampaign(payload: PromotionalCampaignPayload): Promise<CampaignSendResult> {
@@ -752,6 +835,9 @@ export async function sendPromotionalCampaign(payload: PromotionalCampaignPayloa
   const fromName = payload.senderName?.trim() || config.fromName;
   const fromEmail = payload.senderEmail?.trim() || config.fromEmail;
 
+  // Normalize all relative/local/base64 images once for the entire campaign
+  const deliveryReadyHtml = await prepareEmailHtmlForDelivery(payload.htmlContent, payload.publicBaseUrl);
+
   if (!config.isConfigured) {
     console.warn('[Brevo] Note: Brevo credentials not configured. Simulating promotional campaign dispatch.');
     return {
@@ -761,6 +847,7 @@ export async function sendPromotionalCampaign(payload: PromotionalCampaignPayloa
       successfulRecipients: uniqueRecipients,
       failedRecipients: [],
       errorLog: 'Simulated dispatch (Brevo credentials not yet set in environment/settings)',
+      normalizedHtml: deliveryReadyHtml,
     };
   }
 
@@ -773,8 +860,8 @@ export async function sendPromotionalCampaign(payload: PromotionalCampaignPayloa
     const unsubUrl = `https://www.srifabric.com/unsubscribe?email=${encodeURIComponent(recipient)}`;
 
     // Inject personalized preheader and unsubscribe link
-    let personalizedHtml = payload.htmlContent;
-    if (payload.preheader) {
+    let personalizedHtml = deliveryReadyHtml;
+    if (payload.preheader && !personalizedHtml.includes(payload.preheader)) {
       personalizedHtml = `
         <div style="display:none;font-size:1px;color:#ffffff;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">
           ${payload.preheader}
@@ -819,5 +906,6 @@ export async function sendPromotionalCampaign(payload: PromotionalCampaignPayloa
     successfulRecipients,
     failedRecipients,
     errorLog: failedRecipients.length > 0 ? failedRecipients.map((f) => `${f.email}: ${f.reason}`).join('; ') : undefined,
+    normalizedHtml: deliveryReadyHtml,
   };
 }

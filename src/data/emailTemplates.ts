@@ -70,6 +70,97 @@ export interface EmailTemplate {
   content: PromotionalEmailContent;
 }
 
+export const EMAIL_ASSET_BASE_URL = 'https://www.srifabric.com';
+
+const LEGACY_BROKEN_IMAGE_MAP: Record<string, string> = {
+  '/printing2.png': '/blog2.png',
+  '/slides/hero-fabrics-3.jpg': '/slides/hero-sarees-2.jpg',
+  '/slides/hero-fabrics-4.jpg': '/slides/hero-desktop-20.jpg',
+};
+
+/**
+ * Resolves an image URL to a valid, email-client-compatible absolute URL
+ * and remaps any legacy missing asset paths to verified files.
+ */
+export function resolveEmailImageUrl(
+  url: string | undefined | null,
+  baseUrl: string = EMAIL_ASSET_BASE_URL
+): string {
+  const trimmed = (url || '').trim();
+  if (!trimmed) return '';
+  if (/^data:image\//i.test(trimmed)) return trimmed;
+
+  const cleanBase = baseUrl.replace(/\/+$/, '');
+
+  if (trimmed.startsWith('//')) {
+    return `https:${trimmed}`;
+  }
+
+  if (trimmed.startsWith('/')) {
+    const [pathname, query] = trimmed.split('?');
+    const mapped = LEGACY_BROKEN_IMAGE_MAP[pathname] || pathname;
+    const encoded = mapped
+      .split('/')
+      .map((seg) => {
+        if (!seg) return '';
+        try {
+          return encodeURIComponent(decodeURIComponent(seg));
+        } catch {
+          return encodeURIComponent(seg);
+        }
+      })
+      .join('/');
+    return `${cleanBase}${encoded}${query ? `?${query}` : ''}`;
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      const mapped = LEGACY_BROKEN_IMAGE_MAP[parsed.pathname];
+      if (mapped) {
+        return `${parsed.origin}${mapped}${parsed.search || ''}`;
+      }
+    } catch {
+      // Leave valid external URL untouched
+    }
+    return trimmed;
+  }
+
+  return `${cleanBase}/${trimmed.replace(/^\/+/, '')}`;
+}
+
+/**
+ * Rewrites relative or legacy image URLs inside raw HTML so they render reliably
+ * inside both sandboxed preview iframes (using window.location.origin) and real emails.
+ */
+export function rewriteHtmlImagesForBase(html: string, baseUrl: string = EMAIL_ASSET_BASE_URL): string {
+  if (!html) return html;
+  const cleanBase = baseUrl.replace(/\/+$/, '');
+  return html.replace(/\b(src|background)\s*=\s*(["'])([^"']+)\2/gi, (full, attr, quote, val) => {
+    const trimmed = String(val).trim();
+    if (/^data:image\//i.test(trimmed)) return full;
+    if (trimmed.startsWith('/')) {
+      return `${attr}=${quote}${resolveEmailImageUrl(trimmed, cleanBase)}${quote}`;
+    }
+    if (/^https?:\/\/(?:www\.)?srifabrics?\.com\//i.test(trimmed)) {
+      try {
+        const parsed = new URL(trimmed);
+        const mapped = LEGACY_BROKEN_IMAGE_MAP[parsed.pathname] || parsed.pathname;
+        // When previewing locally, point same-site static/media paths to local origin if requested
+        if (cleanBase && !cleanBase.includes('srifabric.com')) {
+          return `${attr}=${quote}${cleanBase}${mapped}${parsed.search || ''}${quote}`;
+        }
+        if (mapped !== parsed.pathname) {
+          return `${attr}=${quote}${parsed.origin}${mapped}${parsed.search || ''}${quote}`;
+        }
+      } catch {
+        return full;
+      }
+    }
+    return full;
+  });
+}
+
 export const CURATED_FABRIC_IMAGES: CuratedImageItem[] = [
   {
     id: 'img-1',
@@ -110,7 +201,7 @@ export const CURATED_FABRIC_IMAGES: CuratedImageItem[] = [
   {
     id: 'img-7',
     title: 'Precision Jet Dyeing & Processing',
-    url: '/printing2.png',
+    url: '/blog2.png',
     category: 'Manufacturing',
   },
   {
@@ -134,18 +225,21 @@ export const CURATED_FABRIC_IMAGES: CuratedImageItem[] = [
   {
     id: 'img-11',
     title: 'Multicolor Abstract Chinon Silk',
-    url: '/slides/hero-fabrics-3.jpg',
+    url: '/slides/hero-sarees-2.jpg',
     category: 'Georgette',
   },
   {
     id: 'img-12',
     title: 'Premium Raw Silk Yardages',
-    url: '/slides/hero-fabrics-4.jpg',
+    url: '/slides/hero-desktop-20.jpg',
     category: 'Mill Yardage',
   },
 ];
 
-export function generatePromotionalEmailHtml(content: PromotionalEmailContent): string {
+export function generatePromotionalEmailHtml(
+  content: PromotionalEmailContent,
+  assetBaseUrl: string = EMAIL_ASSET_BASE_URL
+): string {
   const primaryCta = content.ctas?.find((c) => c.enabled) || {
     id: 'default-cta',
     text: 'Explore Catalogue',
@@ -207,13 +301,15 @@ export function generatePromotionalEmailHtml(content: PromotionalEmailContent): 
 
   const productsHtml = (content.products || [])
     .map(
-      (prod) => `
+      (prod) => {
+        const resolvedProductImg = resolveEmailImageUrl(prod.imageUrl || '/slides/hero-fabrics-5.jpg', assetBaseUrl);
+        return `
         <tr>
           <td style="padding: 12px 16px; vertical-align: top; border-bottom: 1px solid #ebdcc5;">
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
               <tr>
                 <td width="120" style="vertical-align: top; padding-right: 14px;">
-                  <img src="${prod.imageUrl || '/slides/hero-fabrics-5.jpg'}" alt="${prod.title}" width="120" style="width: 120px; height: 120px; object-fit: cover; border-radius: 6px; display: block; border: 1px solid #ebdcc5;" />
+                  <img src="${resolvedProductImg}" alt="${prod.title}" width="120" height="120" border="0" style="width: 120px; height: 120px; object-fit: cover; border-radius: 6px; display: block; border: 1px solid #ebdcc5;" />
                 </td>
                 <td style="vertical-align: top;">
                   ${prod.badge ? `<span style="display: inline-block; font-size: 10px; font-weight: bold; color: #dfb15b; background-color: #2b0813; padding: 2px 8px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;">${prod.badge}</span>` : ''}
@@ -225,7 +321,8 @@ export function generatePromotionalEmailHtml(content: PromotionalEmailContent): 
               </tr>
             </table>
           </td>
-        </tr>`
+        </tr>`;
+      }
     )
     .join('');
 
@@ -274,7 +371,7 @@ export function generatePromotionalEmailHtml(content: PromotionalEmailContent): 
               ? `<!-- Hero Banner -->
           <tr>
             <td style="padding: 0; background-color: #24060d;">
-              <img src="${content.heroImageUrl}" alt="${content.heroImageAlt || 'Hero Banner'}" width="620" style="width: 100%; max-width: 620px; height: auto; display: block;" />
+              <img src="${resolveEmailImageUrl(content.heroImageUrl, assetBaseUrl)}" alt="${content.heroImageAlt || 'Hero Banner'}" width="620" border="0" style="width: 100%; max-width: 620px; height: auto; display: block; border: 0; outline: none; text-decoration: none;" />
             </td>
           </tr>`
               : ''
@@ -535,7 +632,7 @@ export const EMAIL_TEMPLATES: EmailTemplate[] = [
           title: 'Abstract Ombré on Fluid Chinon',
           specs: 'Viscose Chinon • Wash-Durable Reactive • 46" Width',
           description: 'Two-tone dusk sunset gradients engineered for contemporary co-ord sets.',
-          imageUrl: '/slides/hero-fabrics-3.jpg',
+          imageUrl: '/slides/hero-sarees-2.jpg',
           badge: 'Series B',
           aspectRatio: '4:3',
           linkUrl: 'https://www.srifabric.com/fabrics',
@@ -603,7 +700,7 @@ export const EMAIL_TEMPLATES: EmailTemplate[] = [
           title: 'Bulk Plain & Jacquard Silk Yardages',
           specs: '100 - 250 Metres: 8% Rebate | 250 - 500m: 12% Rebate',
           description: 'Certified 100% pure silk and rich blended yarns ready for couture tailoring.',
-          imageUrl: '/slides/hero-fabrics-4.jpg',
+          imageUrl: '/slides/hero-desktop-20.jpg',
           badge: 'Tier 1 & 2',
           aspectRatio: '4:3',
           linkUrl: 'https://www.srifabric.com/fabrics',

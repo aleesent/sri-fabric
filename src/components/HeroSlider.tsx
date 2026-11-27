@@ -206,8 +206,8 @@ const SlideImageRenderer: React.FC<{
     setImgError(false);
   }, [slide.imageUrl, slide.mobileImageUrl]);
 
-  const mobileSrc = (!imgError && slide.mobileImageUrl) || slide.imageUrl || defaultFallback;
-  const desktopSrc = (!imgError && slide.imageUrl) || slide.mobileImageUrl || defaultFallback;
+  const mobileSrc = imgError ? defaultFallback : (slide.mobileImageUrl || slide.imageUrl || defaultFallback);
+  const desktopSrc = imgError ? defaultFallback : (slide.imageUrl || slide.mobileImageUrl || defaultFallback);
 
   const mobileWebpSrcSet = !imgError ? getSlideWebpSrcSet(mobileSrc, true) : undefined;
   const desktopWebpSrcSet = !imgError ? getSlideWebpSrcSet(desktopSrc, false) : undefined;
@@ -347,6 +347,11 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
     };
   }, [targetPage, fetchSlides]);
 
+  // Keep currentSlide in bounds whenever the slides array updates or targetPage changes
+  useEffect(() => {
+    setCurrentSlide((prev) => (prev >= slides.length ? 0 : prev));
+  }, [slides.length, targetPage]);
+
   // Automatic rotation paused on hover or reduced motion
   useEffect(() => {
     if (slides.length <= 1 || isHovered) return;
@@ -446,6 +451,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
       ? 'min-h-[380px] sm:min-h-[440px] lg:h-[calc(75vh-80px)] lg:min-h-[480px]'
       : 'h-[calc(100vh-125px)] sm:h-[calc(100vh-96px)] lg:h-[calc(100vh-98px)] min-h-[400px] sm:min-h-[440px] max-h-[820px]';
 
+  const prevSlideIdx = currentSlide > 0 ? currentSlide - 1 : -1;
   const nextSlideIdx = slides.length > 1 ? (currentSlide + 1) % slides.length : -1;
 
   return (
@@ -459,11 +465,11 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Background Images: mount only active + next slide (plus slide 0) to eliminate wasted image payload */}
+      {/* Background Images: mount slide 0 + active + next (plus outgoing slide during crossfade) */}
       <div className="absolute inset-0 z-0">
         {slides.map((slide, idx) => {
           const isCurrent = idx === currentSlide;
-          const shouldMount = idx === 0 || isCurrent || idx === nextSlideIdx;
+          const shouldMount = idx === 0 || isCurrent || idx === nextSlideIdx || idx === prevSlideIdx;
           if (!shouldMount) return null;
 
           return (

@@ -44,6 +44,7 @@ import {
 } from 'lucide-react';
 import {
   EMAIL_TEMPLATES,
+  EMAIL_ASSET_BASE_URL,
   EmailTemplate,
   PromotionalEmailContent,
   PromotionalProductItem,
@@ -52,6 +53,8 @@ import {
   CURATED_FABRIC_IMAGES,
   CuratedImageItem,
   generatePromotionalEmailHtml,
+  resolveEmailImageUrl,
+  rewriteHtmlImagesForBase,
 } from '../../data/emailTemplates.ts';
 
 interface AdminPromotionalEmailsProps {
@@ -139,6 +142,7 @@ export const AdminPromotionalEmails: React.FC<AdminPromotionalEmailsProps> = ({ 
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Data Collections
@@ -150,17 +154,22 @@ export const AdminPromotionalEmails: React.FC<AdminPromotionalEmailsProps> = ({ 
   // File upload ref
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Derive final HTML: If in code mode with manual edits, use rawHtmlOverride; otherwise compile from structured content
+  const browserOrigin = typeof window !== 'undefined' ? window.location.origin : EMAIL_ASSET_BASE_URL;
+
+  // Derive final HTML for email delivery (always uses canonical public HTTPS image URLs)
   const activeCompiledHtml = React.useMemo(() => {
     if (editorMode === 'code' && rawHtmlOverride) {
-      return rawHtmlOverride;
+      return rewriteHtmlImagesForBase(rawHtmlOverride, EMAIL_ASSET_BASE_URL);
     }
-    return generatePromotionalEmailHtml(content);
+    return generatePromotionalEmailHtml(content, EMAIL_ASSET_BASE_URL);
   }, [editorMode, rawHtmlOverride, content]);
 
-  // Derive preview HTML with or without personalized variables
+  // Derive browser preview HTML (uses current origin so local/uploaded assets render inside sandboxed srcDoc iframe)
   const displayHtmlInPreview = React.useMemo(() => {
-    let html = activeCompiledHtml;
+    let html =
+      editorMode === 'code' && rawHtmlOverride
+        ? rewriteHtmlImagesForBase(rawHtmlOverride, browserOrigin)
+        : generatePromotionalEmailHtml(content, browserOrigin);
     if (personalizePreview) {
       const unsubSample = `https://www.srifabric.com/unsubscribe?email=${encodeURIComponent('arun@patelcouture.com')}`;
       html = html
@@ -170,7 +179,7 @@ export const AdminPromotionalEmails: React.FC<AdminPromotionalEmailsProps> = ({ 
         .replace(/{{unsubscribe_url}}/g, unsubSample);
     }
     return html;
-  }, [activeCompiledHtml, personalizePreview]);
+  }, [editorMode, rawHtmlOverride, content, browserOrigin, personalizePreview]);
 
   // Load initial stats, campaigns, drafts, and Brevo SMTP status
   useEffect(() => {
@@ -377,43 +386,36 @@ export const AdminPromotionalEmails: React.FC<AdminPromotionalEmailsProps> = ({ 
     }
   };
 
-  // Send Test Email
+  // Send Test Email (Dispatches the actual promotional email HTML with hosted public images)
   const handleSendTest = async () => {
     if (!testEmailAddress || !testEmailAddress.includes('@')) {
-      alert('Please enter a valid test recipient email address.');
+      setTestResult({ success: false, message: 'Please enter a valid test recipient email address.' });
       return;
     }
     setSendingTest(true);
     setTestResult(null);
     try {
-      const unsubUrl = `https://www.srifabric.com/unsubscribe?email=${encodeURIComponent(testEmailAddress)}`;
-      let testHtml = activeCompiledHtml;
-      if (content.preheader) {
-        testHtml = `
-          <div style="display:none;font-size:1px;color:#ffffff;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;">
-            ${content.preheader}
-          </div>
-          ${testHtml}
-        `;
-      }
-      testHtml = testHtml
-        .replace(/{{name}}/g, 'Valued Partner')
-        .replace(/{{company}}/g, 'Boutique Client')
-        .replace(/{{email}}/g, testEmailAddress)
-        .replace(/{{unsubscribe_url}}/g, unsubUrl);
-
-      const res = await fetch('/api/admin/smtp/test', {
+      const res = await fetch('/api/admin/promotional/test', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ toEmail: testEmailAddress }),
+        body: JSON.stringify({
+          toEmail: testEmailAddress.trim(),
+          subject: content.subject,
+          preheader: content.preheader,
+          senderName,
+          senderEmail,
+          htmlContent: activeCompiledHtml,
+        }),
       });
       const data = await res.json();
       setTestResult({
         success: Boolean(data.success),
-        message: data.message || (data.success ? `Test email sent to ${testEmailAddress}` : 'Failed to send test email'),
+        message:
+          data.message ||
+          (data.success ? `Promotional test email sent to ${testEmailAddress}` : 'Failed to send test email'),
       });
     } catch (err: any) {
       setTestResult({
@@ -497,25 +499,65 @@ export const AdminPromotionalEmails: React.FC<AdminPromotionalEmailsProps> = ({ 
     setImagePickerTarget(null);
   };
 
-  // Custom Image File Upload
+  // Custom Image File Upload (Uploads to server for a real email-compatible URL instead of blocked base64 data: URI)
   const handleCustomFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const currentTarget = imagePickerTarget;
+
+    if (file.size > 5 * 1024 * 1024) {
+      setStatusMessage({ type: 'error', text: 'Please select an image smaller than 5 MB for promotional emails.' });
+      e.target.value = '';
+      return;
+    }
 
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       const dataUrl = reader.result as string;
-      if (imagePickerTarget === 'hero') {
-        setContent((prev) => ({ ...prev, heroImageUrl: dataUrl }));
-      } else if (imagePickerTarget && typeof imagePickerTarget === 'object' && imagePickerTarget.type === 'product') {
-        const targetId = imagePickerTarget.productId;
-        setContent((prev) => ({
-          ...prev,
-          products: prev.products.map((p) => (p.id === targetId ? { ...p, imageUrl: dataUrl } : p)),
-        }));
+      setUploadingImage(true);
+      try {
+        const res = await fetch('/api/admin/promotional/upload-image', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            dataUrl,
+            fileName: file.name,
+          }),
+        });
+        const uploaded = await res.json();
+        if (!res.ok || !uploaded.url) {
+          throw new Error(uploaded.error || 'Image upload failed');
+        }
+
+        const hostedUrl: string = uploaded.url;
+        if (currentTarget === 'hero') {
+          setContent((prev) => ({ ...prev, heroImageUrl: hostedUrl }));
+        } else if (currentTarget && typeof currentTarget === 'object' && currentTarget.type === 'product') {
+          const targetId = currentTarget.productId;
+          setContent((prev) => ({
+            ...prev,
+            products: prev.products.map((p) => (p.id === targetId ? { ...p, imageUrl: hostedUrl } : p)),
+          }));
+        }
+        setShowImagePickerModal(false);
+        setImagePickerTarget(null);
+        setStatusMessage({
+          type: 'success',
+          text: 'Image uploaded and hosted for email clients (Gmail, Outlook & Apple Mail compatible).',
+        });
+        setTimeout(() => setStatusMessage(null), 3500);
+      } catch (err: any) {
+        setStatusMessage({
+          type: 'error',
+          text: err?.message || 'Failed to upload image. Please use a PNG, JPG, GIF, or WebP under 5 MB.',
+        });
+      } finally {
+        setUploadingImage(false);
+        if (fileInputRef.current) fileInputRef.current.value = '';
       }
-      setShowImagePickerModal(false);
-      setImagePickerTarget(null);
     };
     reader.readAsDataURL(file);
   };
@@ -972,8 +1014,9 @@ export const AdminPromotionalEmails: React.FC<AdminPromotionalEmailsProps> = ({ 
                         {content.heroImageUrl ? (
                           <div className="relative">
                             <img
-                              src={content.heroImageUrl}
+                              src={resolveEmailImageUrl(content.heroImageUrl, browserOrigin)}
                               alt={content.heroImageAlt || 'Hero banner'}
+                              referrerPolicy="no-referrer"
                               className="w-full max-h-[300px] object-cover"
                             />
                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
@@ -1249,7 +1292,12 @@ export const AdminPromotionalEmails: React.FC<AdminPromotionalEmailsProps> = ({ 
                               {/* Product Thumbnail & Change Button */}
                               <div className="sm:col-span-3 space-y-1.5">
                                 <div className="h-24 w-full bg-stone-200 rounded overflow-hidden border border-stone-300">
-                                  <img src={prod.imageUrl} alt={prod.title} className="w-full h-full object-cover" />
+                                  <img
+                                    src={resolveEmailImageUrl(prod.imageUrl, browserOrigin)}
+                                    alt={prod.title}
+                                    referrerPolicy="no-referrer"
+                                    className="w-full h-full object-cover"
+                                  />
                                 </div>
                                 <button
                                   onClick={() => {
@@ -1943,8 +1991,9 @@ export const AdminPromotionalEmails: React.FC<AdminPromotionalEmailsProps> = ({ 
                   {/* Thumbnail */}
                   <div className="relative h-48 bg-stone-100 overflow-hidden group">
                     <img
-                      src={tmpl.thumbnail}
+                      src={resolveEmailImageUrl(tmpl.thumbnail, browserOrigin)}
                       alt={tmpl.name}
+                      referrerPolicy="no-referrer"
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                     <div className="absolute top-3 left-3">
@@ -2175,15 +2224,20 @@ export const AdminPromotionalEmails: React.FC<AdminPromotionalEmailsProps> = ({ 
                     type="file"
                     ref={fileInputRef}
                     onChange={handleCustomFileUpload}
-                    accept="image/*"
+                    accept="image/png,image/jpeg,image/gif,image/webp"
                     className="hidden"
                   />
                   <button
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-full py-2 bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 text-xs font-semibold rounded cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
+                    disabled={uploadingImage}
+                    className="w-full py-2 bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 text-xs font-semibold rounded cursor-pointer flex items-center justify-center gap-1.5 shadow-xs disabled:opacity-60"
                   >
-                    <Upload className="w-3.5 h-3.5 text-[#4a1122]" />
-                    Upload From Computer
+                    {uploadingImage ? (
+                      <RefreshCw className="w-3.5 h-3.5 text-[#4a1122] animate-spin" />
+                    ) : (
+                      <Upload className="w-3.5 h-3.5 text-[#4a1122]" />
+                    )}
+                    {uploadingImage ? 'Uploading Image...' : 'Upload From Computer'}
                   </button>
                 </div>
               </div>
@@ -2221,8 +2275,9 @@ export const AdminPromotionalEmails: React.FC<AdminPromotionalEmailsProps> = ({ 
                 >
                   <div className="h-32 w-full overflow-hidden">
                     <img
-                      src={item.url}
+                      src={resolveEmailImageUrl(item.url, browserOrigin)}
                       alt={item.title}
+                      referrerPolicy="no-referrer"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                     />
                   </div>
@@ -2434,7 +2489,7 @@ export const AdminPromotionalEmails: React.FC<AdminPromotionalEmailsProps> = ({ 
             <div className="flex-1 bg-stone-100 p-4 overflow-y-auto">
               <iframe
                 title="Template Preview"
-                srcDoc={selectedTemplateForPreview.htmlContent}
+                srcDoc={rewriteHtmlImagesForBase(selectedTemplateForPreview.htmlContent, browserOrigin)}
                 className="w-full h-[600px] border-none rounded shadow bg-white"
               />
             </div>
@@ -2500,7 +2555,7 @@ export const AdminPromotionalEmails: React.FC<AdminPromotionalEmailsProps> = ({ 
             <div className="flex-1 bg-stone-100 p-4 overflow-y-auto">
               <iframe
                 title="Sent Campaign Content"
-                srcDoc={selectedCampaignForView.htmlContent}
+                srcDoc={rewriteHtmlImagesForBase(selectedCampaignForView.htmlContent, browserOrigin)}
                 className="w-full h-[550px] border-none rounded shadow bg-white"
               />
             </div>

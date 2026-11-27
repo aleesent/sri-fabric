@@ -53,8 +53,14 @@ import {
   sendNewsletterWelcome,
   sendTestEmail,
   sendPromotionalCampaign,
+  sendPromotionalTestEmail,
   getBrevoConfig,
 } from './emailService.ts';
+import {
+  savePromotionalImageFromDataUrl,
+  getPromotionalImageById,
+  resolvePublicSiteOrigin,
+} from './promotionalMedia.ts';
 
 export const apiRouter = express.Router();
 
@@ -259,13 +265,16 @@ apiRouter.get('/hero-slides', async (req: Request, res: Response) => {
   }
 
   const getFilteredFallbacks = (p: string) => {
-    if (p === 'kurti-set' || p === 'kurti-sets') {
-      return FALLBACK_HERO_SLIDES.filter(s => s.targetPage === 'kurti-set');
+    const normalized =
+      p === 'kurti-sets' || p === 'kurti' ? 'kurti-set' : p === 'saree' ? 'sarees' : p;
+
+    if (normalized === 'home' || normalized === 'all') {
+      return FALLBACK_HERO_SLIDES.filter((s) => s.isActive);
     }
-    if (p === 'sarees' || p === 'saree') {
-      return FALLBACK_HERO_SLIDES.filter(s => s.targetPage === 'sarees');
-    }
-    return FALLBACK_HERO_SLIDES.filter(s => s.targetPage === 'home');
+    const matched = FALLBACK_HERO_SLIDES.filter(
+      (s) => s.isActive && s.targetPage === normalized
+    );
+    return matched.length > 0 ? matched : FALLBACK_HERO_SLIDES.filter((s) => s.isActive);
   };
 
   try {
@@ -1786,6 +1795,78 @@ apiRouter.post('/admin/smtp/test', requireAuth, async (req: AuthRequest, res: Re
 // PROMOTIONAL EMAIL SUITE ENDPOINTS
 // ==========================================
 
+// 0A. Public Hosted Image Endpoint for Email Clients (Gmail, Apple Mail, Outlook)
+apiRouter.get('/promotional-media/:id', async (req: Request, res: Response) => {
+  try {
+    const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const stored = await getPromotionalImageById(rawId);
+    if (!stored) {
+      return res.status(404).json({ error: 'Image not found' });
+    }
+    res.setHeader('Content-Type', stored.mimeType);
+    res.setHeader('Content-Length', String(stored.buffer.length));
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    res.send(stored.buffer);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to serve promotional image' });
+  }
+});
+
+// 0B. Upload Custom Promotional Email Image (Returns Hosted Public URL instead of base64 data: URI)
+apiRouter.post('/admin/promotional/upload-image', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const { dataUrl, fileName } = req.body;
+    if (!dataUrl || typeof dataUrl !== 'string') {
+      return res.status(400).json({ error: 'Image dataUrl is required.' });
+    }
+
+    const saved = await savePromotionalImageFromDataUrl(dataUrl, fileName);
+    const reqHost = (req.headers['x-forwarded-host'] || req.headers.host || '').toString();
+    const publicOrigin = resolvePublicSiteOrigin(reqHost);
+    const relativeUrl = `/api/promotional-media/${saved.id}`;
+
+    res.status(201).json({
+      success: true,
+      id: saved.id,
+      url: relativeUrl,
+      absoluteUrl: `${publicOrigin}${relativeUrl}`,
+      mimeType: saved.mimeType,
+      size: saved.size,
+    });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message || 'Failed to upload image' });
+  }
+});
+
+// 0C. Send Promotional Campaign Test Email (Sends actual campaign HTML with resolved public image URLs)
+apiRouter.post('/admin/promotional/test', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const { toEmail, subject, preheader, senderName, senderEmail, htmlContent } = req.body;
+    if (!toEmail || !htmlContent) {
+      return res.status(400).json({ success: false, message: 'Recipient email and campaign HTML are required.' });
+    }
+
+    const reqHost = (req.headers['x-forwarded-host'] || req.headers.host || '').toString();
+    const publicBaseUrl = resolvePublicSiteOrigin(reqHost);
+
+    const result = await sendPromotionalTestEmail({
+      toEmail,
+      subject: subject || 'SRI FABRIC Promotional Preview',
+      preheader: preheader || '',
+      senderName,
+      senderEmail,
+      htmlContent,
+      publicBaseUrl,
+    });
+
+    res.json(result);
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message || 'Failed to send promotional test email' });
+  }
+});
+
 // 1. Get Sent Campaigns History
 apiRouter.get('/admin/promotional/campaigns', requireAuth, async (_req: AuthRequest, res: Response) => {
   try {
@@ -1832,8 +1913,10 @@ apiRouter.post('/admin/promotional/send', requireAuth, async (req: AuthRequest, 
     const config = await getBrevoConfig();
     const effectiveSenderName = senderName?.trim() || config.fromName;
     const effectiveSenderEmail = senderEmail?.trim() || config.fromEmail;
+    const reqHost = (req.headers['x-forwarded-host'] || req.headers.host || '').toString();
+    const publicBaseUrl = resolvePublicSiteOrigin(reqHost);
 
-    // Execute bulk sending via Brevo SMTP relay
+    // Execute bulk sending via Brevo SMTP relay with normalized absolute public image URLs
     const sendResult = await sendPromotionalCampaign({
       title: campaignTitle,
       subject,
@@ -1842,7 +1925,10 @@ apiRouter.post('/admin/promotional/send', requireAuth, async (req: AuthRequest, 
       senderEmail: effectiveSenderEmail,
       htmlContent,
       recipients,
+      publicBaseUrl,
     });
+
+    const storedHtml = sendResult.normalizedHtml || htmlContent;
 
     const campaignRecord = {
       id: Date.now(),
@@ -1851,7 +1937,7 @@ apiRouter.post('/admin/promotional/send', requireAuth, async (req: AuthRequest, 
       preheader: preheader || null,
       senderName: effectiveSenderName,
       senderEmail: effectiveSenderEmail,
-      htmlContent,
+      htmlContent: storedHtml,
       recipientCount: sendResult.total,
       recipientsList: JSON.stringify(recipients),
       status: sendResult.failed === 0 ? 'SENT' : sendResult.delivered > 0 ? 'PARTIAL' : 'FAILED',
