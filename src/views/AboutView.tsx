@@ -371,7 +371,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
         </section>
 
         {/* =========================================================================
-            SECTION 2: FOUNDER STORY — MR. JIGNESSH MEHTA
+            SECTION 2: FOUNDER STORY — MR. JIGNESH MEHTA
             Desktop (>= 750px): Full-Width Seamless Two-Column Layout
             Mobile (< 750px): Clean Vertically Stacked Founder Biography + Artwork Card
             ========================================================================= */}
@@ -386,7 +386,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
               {/* LHS: Text Panel (Full Left-Hand Available Width) */}
               <div className="w-full bg-[#FAF7F2] px-6 sm:px-10 lg:px-14 xl:px-20 py-10 sm:py-14 lg:py-16 flex flex-col justify-center border-r border-[#B69A67]/20">
                 <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#650D18] leading-tight mb-3">
-                  Mr. Jignessh Mehta
+                  Mr. Jignesh Mehta
                 </h2>
 
                 <div className="flex items-center gap-2 mb-6">
@@ -400,7 +400,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
                 </p>
 
                 <p className="text-sm sm:text-base lg:text-[15px] xl:text-base text-[#292929] leading-relaxed font-sans mb-4">
-                  The man is Jignessh Mehta. His enthusiasm for quality digital fabrics printing inspired him to bring innovations to <strong className="text-[#292929] font-bold">SRI</strong> since its inception in <strong className="text-[#650D18] font-bold">2015</strong>.
+                  The man is Jignesh Mehta. His enthusiasm for quality digital fabrics printing inspired him to bring innovations to <strong className="text-[#292929] font-bold">SRI</strong> since its inception in <strong className="text-[#650D18] font-bold">2015</strong>.
                 </p>
 
                 <p className="text-sm sm:text-base lg:text-[15px] xl:text-base text-[#292929] leading-relaxed font-sans mb-4">
@@ -408,7 +408,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
                 </p>
 
                 <p className="text-sm sm:text-base lg:text-[15px] xl:text-base text-[#292929] leading-relaxed font-sans">
-                  With 22 years of experience in textile design and textile product development, he has developed new scope in the Apparel, Home Furnishing, Art Installation, Merchandised Display.
+                  With 30 years of experience in textile design and textile product development, he has developed new scope in the Apparel, Home Furnishing, Art Installation, Merchandised Display.
                 </p>
               </div>
 
@@ -417,7 +417,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
                 <LazyImage 
                   src="/our founder.webp" 
                   fallbackSrc="/our founder.png"
-                  alt="SRI FABRIC — Founder Story Mr. Jignessh Mehta" 
+                  alt="SRI FABRIC — Founder Story Mr. Jignesh Mehta" 
                   width={800}
                   height={600}
                   className="w-full h-full block object-cover select-none pointer-events-none"
@@ -459,7 +459,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
             {/* 1. Mobile Founder Biography Text Card */}
             <div className="px-5 py-6 bg-[#FAF7F2] border-b border-[#B69A67]/20">
               <h2 className="text-2xl font-serif font-bold text-[#650D18] leading-tight mb-2">
-                Mr. Jignessh Mehta
+                Mr. Jignesh Mehta
               </h2>
 
               <div className="flex items-center gap-2 mb-4">
@@ -473,7 +473,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
               </p>
 
               <p className="text-sm text-[#292929] leading-relaxed font-sans mb-3 text-justify">
-                The man is Jignessh Mehta. His enthusiasm for quality digital fabrics printing inspired him to bring innovations to <strong className="text-[#292929] font-bold">SRI</strong> since its inception in <strong className="text-[#650D18] font-bold">2015</strong>.
+                The man is Jignesh Mehta. His enthusiasm for quality digital fabrics printing inspired him to bring innovations to <strong className="text-[#292929] font-bold">SRI</strong> since its inception in <strong className="text-[#650D18] font-bold">2015</strong>.
               </p>
 
               <p className="text-sm text-[#292929] leading-relaxed font-sans mb-3 text-justify">
@@ -481,7 +481,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
               </p>
 
               <p className="text-sm text-[#292929] leading-relaxed font-sans text-justify">
-                With 22 years of experience in textile design and textile product development, he has developed new scope in the Apparel, Home Furnishing, Art Installation, Merchandised Display.
+                With 30 years of experience in textile design and textile product development, he has developed new scope in the Apparel, Home Furnishing, Art Installation, Merchandised Display.
               </p>
             </div>
 
@@ -490,7 +490,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
               <LazyImage 
                 src="/our founder.webp" 
                 fallbackSrc="/our founder.png"
-                alt="SRI FABRIC — Founder Story Mr. Jignessh Mehta" 
+                alt="SRI FABRIC — Founder Story Mr. Jignesh Mehta" 
                 width={800}
                 height={600}
                 className="w-full h-full block object-cover select-none pointer-events-none"

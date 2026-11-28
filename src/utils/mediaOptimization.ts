@@ -45,6 +45,64 @@ export function optimizeCloudinaryVideoUrl(url: string): string {
   return `${prefix}f_auto,q_auto/${rest}`;
 }
 
+// Local 360x640 faststart muted H.264 MP4s (~0.7–1.4 MB each vs 20–35 MB originals, 96% smaller)
+const OPTIMIZED_SHOP_LOOK_MEDIA: Record<string, { videoUrl: string; posterUrl: string }> = {
+  'https://cdn.shopify.com/videos/c/o/v/9c5e97fdbf72492ea9c182925aeca9ae.mp4': {
+    videoUrl: '/videos/shop_look_1.mp4',
+    posterUrl: '/videos/shop_look_1_poster.webp',
+  },
+  'https://cdn.shopify.com/videos/c/o/v/9ef07bb4e74149a2a30c679ff5e54cab.mp4': {
+    videoUrl: '/videos/shop_look_2.mp4',
+    posterUrl: '/videos/shop_look_2_poster.webp',
+  },
+  'https://cdn.shopify.com/videos/c/o/v/2b46d416b96a4dd4a637ce26f8265fdb.mp4': {
+    videoUrl: '/videos/shop_look_3.mp4',
+    posterUrl: '/videos/shop_look_3_poster.webp',
+  },
+  'https://cdn.shopify.com/videos/c/o/v/7b3afa21d1554b9687f0559053131a8b.mp4': {
+    videoUrl: '/videos/shop_look_4.mp4',
+    posterUrl: '/videos/shop_look_4_poster.webp',
+  },
+  'https://cdn.shopify.com/videos/c/o/v/35a397ea55c641b2b11aa1abfe5cae88.mp4': {
+    videoUrl: '/videos/shop_look_5.mp4',
+    posterUrl: '/videos/shop_look_5_poster.webp',
+  },
+  'https://cdn.shopify.com/videos/c/o/v/d60f0161d1a04c1290a64eb52b90fc91.mp4': {
+    videoUrl: '/videos/shop_look_6.mp4',
+    posterUrl: '/videos/shop_look_6_poster.webp',
+  },
+  'https://cdn.shopify.com/videos/c/o/v/591ab89897744b19a6ef55170576eb2a.mp4': {
+    videoUrl: '/videos/shop_look_7.mp4',
+    posterUrl: '/videos/shop_look_7_poster.webp',
+  },
+  'https://cdn.shopify.com/videos/c/o/v/fd24655c1b954ce1b45a73ef09af0dcb.mp4': {
+    videoUrl: '/videos/shop_look_8.mp4',
+    posterUrl: '/videos/shop_look_8_poster.webp',
+  },
+};
+
+/**
+ * Resolves a Shop the Look video URL to its lightweight faststart local MP4 + matching poster
+ * when available, while preserving the original URL as an automatic fallback.
+ */
+export function resolveShopLookMedia(
+  videoUrl: string,
+  posterUrl?: string
+): { videoUrl: string; fallbackVideoUrl?: string; posterUrl?: string } {
+  const mapped = OPTIMIZED_SHOP_LOOK_MEDIA[videoUrl];
+  if (mapped) {
+    return {
+      videoUrl: mapped.videoUrl,
+      fallbackVideoUrl: videoUrl,
+      posterUrl: mapped.posterUrl,
+    };
+  }
+  return {
+    videoUrl: optimizeCloudinaryVideoUrl(videoUrl),
+    posterUrl,
+  };
+}
+
 /**
  * Returns a responsive WebP srcSet for known local hero slide images, or undefined for custom uploads.
  */

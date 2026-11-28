@@ -401,8 +401,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between text-[11px] text-stone-300 gap-4">
           <p>© {new Date().getFullYear()} SRI Fabrics. All rights reserved.</p>
 
-          <p className="hidden md:block text-stone-400 tracking-wider uppercase text-[10px]">
-            Fabrics For A Brighter Tomorrow
+          <p className="text-stone-300 tracking-wide text-[11px] text-center">
+            Designed &amp; Developed by{' '}
+            <span className="text-[#dfb15b] font-semibold tracking-wider">ArvexaStudio</span>
           </p>
 
           <div className="flex items-center gap-4 sm:gap-6 text-stone-300">
