@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Logo } from './Logo.tsx';
 import { Fabric } from '../types/index.ts';
+import { getFabricSegment, scoreFabricSearchMatch } from '../utils/shopData.ts';
 import {
   Search,
   Menu,
@@ -58,6 +59,18 @@ export const Header: React.FC<HeaderProps> = ({
     }
   }, [isSearchOpen, catalogItems.length]);
 
+  // Close search overlay on Escape key
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsSearchOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isSearchOpen]);
+
+  const cleanCurrentPath = currentPath.split('?')[0].replace(/\/+$/, '') || '/';
+
   const navLinks = [
     { label: 'HOME', path: '/' },
     { label: 'SAREE', path: '/sarees' },
@@ -68,56 +81,46 @@ export const Header: React.FC<HeaderProps> = ({
     { label: 'CONTACT', path: '/contact' },
   ];
 
-  // Smart Live Autocomplete Filter
-  const liveResults = useMemo(() => {
-    if (!searchQuery.trim() || catalogItems.length === 0) return [];
+  // Smart Live Autocomplete Filter with Relevance Ranking & Cross-Scope Match Awareness
+  const { liveResults, totalLiveMatches, crossScopeMatches } = useMemo(() => {
+    if (!searchQuery.trim() || catalogItems.length === 0) {
+      return { liveResults: [] as Fabric[], totalLiveMatches: 0, crossScopeMatches: 0 };
+    }
 
-    const query = searchQuery.trim().toLowerCase();
-    const tokens = query.split(/\s+/).filter(Boolean);
+    const allScored = catalogItems
+      .map((fabric) => ({ fabric, score: scoreFabricSearchMatch(fabric, searchQuery) }))
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => b.score - a.score || a.fabric.id - b.fabric.id);
 
-    return catalogItems
-      .filter((fabric) => {
-        const ft = (fabric.fabricType || '').toLowerCase();
-        const kw = (fabric.keywords || '').toLowerCase();
-        const name = (fabric.name || '').toLowerCase();
-        const isSaree = ft.includes('saree') || kw.includes('sri-sar');
-        const isTD = ft.includes('top') || ft.includes('dupatta') || name.includes('kurta set') || kw.includes('sri-td');
-        const isFabric = ft.includes('fabric') || ft.includes('printed') || kw.includes('sri-fab');
+    const scopedScored =
+      searchScope === 'all'
+        ? allScored
+        : allScored.filter((entry) => getFabricSegment(entry.fabric) === searchScope);
 
-        if (searchScope === 'saree' && !isSaree) return false;
-        if (searchScope === 'top-dupatta' && !isTD) return false;
-        if (searchScope === 'fabric' && !isFabric) return false;
-
-        const searchableFields = [
-          fabric.name,
-          fabric.fabricType,
-          fabric.categoryName,
-          fabric.description,
-          fabric.designId,
-          fabric.keywords,
-          fabric.composition,
-          fabric.applications,
-          fabric.weaveType,
-          isSaree ? 'saree sari saris' : '',
-          isTD ? 'top dupatta suit kurti set kurta' : '',
-          isFabric ? 'fabric yardage cloth textile than digital print printed' : '',
-        ]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase();
-
-        return tokens.every((tok) => {
-          if (searchableFields.includes(tok)) return true;
-          const singular = tok.replace(/s$/, '');
-          return singular.length >= 3 && searchableFields.includes(singular);
-        });
-      })
-      .slice(0, 6);
+    return {
+      liveResults: scopedScored.slice(0, 6).map((e) => e.fabric),
+      totalLiveMatches: scopedScored.length,
+      crossScopeMatches: allScored.length,
+    };
   }, [searchQuery, searchScope, catalogItems]);
 
   const executeSearch = (query: string, scope: SearchScope = searchScope) => {
     const q = query.trim();
-    if (!q) return;
+    if (!q) {
+      // Navigate directly to the chosen collection if user submits an empty search
+      const target =
+        scope === 'saree'
+          ? '/sarees'
+          : scope === 'fabric'
+          ? '/fabrics'
+          : scope === 'top-dupatta'
+          ? '/top-dupatta'
+          : '/search';
+      onNavigate(target);
+      setIsSearchOpen(false);
+      setIsMobileMenuOpen(false);
+      return;
+    }
     const scopeParam = scope !== 'all' ? `&type=${scope}` : '';
     onNavigate(`/search?search=${encodeURIComponent(q)}${scopeParam}`);
     setIsSearchOpen(false);
@@ -130,14 +133,14 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const trendingTags = [
-    { label: 'Pure Silk Sarees', query: 'Silk Saree', scope: 'saree' as SearchScope },
-    { label: 'Printed Fabric Yardages', query: 'Printed Fabric', scope: 'fabric' as SearchScope },
-    { label: 'Top + Dupatta Sets', query: 'Top Dupatta', scope: 'top-dupatta' as SearchScope },
-    { label: 'Banarasi Katan', query: 'Banarasi', scope: 'all' as SearchScope },
-    { label: 'Tissue Organza', query: 'Organza', scope: 'all' as SearchScope },
-    { label: 'Kalamkari Prints', query: 'Kalamkari', scope: 'all' as SearchScope },
-    { label: 'Dola Silk', query: 'Dola', scope: 'all' as SearchScope },
-    { label: 'Mul Cotton', query: 'Cotton', scope: 'all' as SearchScope },
+    { label: 'Floral Sarees', query: 'Floral Saree', scope: 'saree' as SearchScope },
+    { label: 'Printed Fabrics', query: 'Printed Fabric', scope: 'fabric' as SearchScope },
+    { label: 'Top + Dupatta Sets', query: 'Kurta Set', scope: 'top-dupatta' as SearchScope },
+    { label: 'Antique Gold Sarees', query: 'Antique Gold', scope: 'saree' as SearchScope },
+    { label: 'Indigo & Block Prints', query: 'Indigo', scope: 'fabric' as SearchScope },
+    { label: 'Kalamkari & Ajrakh', query: 'Kalamkari', scope: 'all' as SearchScope },
+    { label: 'Chevron & Geometric', query: 'Geometric', scope: 'all' as SearchScope },
+    { label: 'Maroon & Rust', query: 'Maroon', scope: 'all' as SearchScope },
   ];
 
   return (
@@ -239,10 +242,10 @@ export const Header: React.FC<HeaderProps> = ({
           <nav aria-label="Main navigation" className="hidden lg:flex items-center justify-center gap-7 xl:gap-9">
             {navLinks.map((link) => {
               const isActive =
-                currentPath === link.path ||
-                (link.path === '/sarees' && currentPath.startsWith('/saree')) ||
-                (link.path === '/fabrics' && currentPath.startsWith('/fabric')) ||
-                (link.path === '/top-dupatta' && currentPath.startsWith('/top-dupatta'));
+                cleanCurrentPath === link.path ||
+                (link.path === '/sarees' && cleanCurrentPath.startsWith('/saree')) ||
+                (link.path === '/fabrics' && cleanCurrentPath.startsWith('/fabric')) ||
+                (link.path === '/top-dupatta' && cleanCurrentPath.startsWith('/top-dupatta'));
 
               return (
                 <a
@@ -377,19 +380,27 @@ export const Header: React.FC<HeaderProps> = ({
             {searchQuery.trim() ? (
               <div className="mt-3 bg-[#24060e] border border-[#dfb15b]/30 rounded-lg p-3 max-h-[360px] overflow-y-auto divide-y divide-white/5 shadow-2xl">
                 <div className="text-[11px] text-[#dfb15b] font-semibold uppercase tracking-wider pb-2 flex items-center justify-between">
-                  <span>Matching Items ({liveResults.length})</span>
+                  <span>
+                    {totalLiveMatches > liveResults.length
+                      ? `Showing ${liveResults.length} of ${totalLiveMatches} Matching Items`
+                      : `Matching Items (${totalLiveMatches})`}
+                  </span>
                   <span className="text-white/75 text-[10px]">Press Enter to view full catalogue</span>
                 </div>
 
                 {liveResults.length > 0 ? (
                   <div className="space-y-1.5 pt-1.5">
                     {liveResults.map((item) => (
-                      <div
+                      <a
                         key={item.id}
-                        onClick={() => {
-                          onNavigate(`/fabrics/${item.slug}`);
-                          setIsSearchOpen(false);
-                          setSearchQuery('');
+                        href={`/fabrics/${item.slug}`}
+                        onClick={(e) => {
+                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                            e.preventDefault();
+                            onNavigate(`/fabrics/${item.slug}`);
+                            setIsSearchOpen(false);
+                            setSearchQuery('');
+                          }
                         }}
                         className="flex items-center gap-3 p-2 rounded hover:bg-[#380a18] transition-colors cursor-pointer group"
                       >
@@ -418,7 +429,7 @@ export const Header: React.FC<HeaderProps> = ({
                           </p>
                         </div>
                         <ArrowRight className="w-4 h-4 text-white/30 group-hover:text-[#dfb15b] group-hover:translate-x-0.5 transition-all shrink-0" />
-                      </div>
+                      </a>
                     ))}
 
                     <div className="pt-2 text-center">
@@ -427,23 +438,43 @@ export const Header: React.FC<HeaderProps> = ({
                         onClick={() => executeSearch(searchQuery)}
                         className="text-xs font-bold text-[#dfb15b] hover:underline inline-flex items-center gap-1.5 py-1 cursor-pointer"
                       >
-                        <span>View all matching results in Catalogue</span>
+                        <span>View all {totalLiveMatches} matching results in Catalogue</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <div className="py-4 text-center">
-                    <p className="text-xs text-white/60">
-                      No direct match found for &ldquo;{searchQuery}&rdquo;.
+                  <div className="py-4 text-center space-y-2">
+                    <p className="text-xs text-white/70">
+                      No match found for &ldquo;{searchQuery}&rdquo; in{' '}
+                      {searchScope === 'all'
+                        ? 'All Collections'
+                        : searchScope === 'saree'
+                        ? 'Sarees'
+                        : searchScope === 'fabric'
+                        ? 'Fabric Yardages'
+                        : 'Top + Dupatta'}.
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => executeSearch(searchQuery, 'all')}
-                      className="mt-2 text-xs text-[#dfb15b] underline font-semibold cursor-pointer"
-                    >
-                      Search across all collections anyway &rarr;
-                    </button>
+                    {searchScope !== 'all' && crossScopeMatches > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchScope('all');
+                          executeSearch(searchQuery, 'all');
+                        }}
+                        className="px-3.5 py-1.5 bg-[#dfb15b] text-[#1c050d] rounded text-xs font-bold cursor-pointer hover:bg-[#ebd08f] transition-colors"
+                      >
+                        Show {crossScopeMatches} matches in All Collections &rarr;
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => executeSearch(searchQuery, 'all')}
+                        className="mt-1 text-xs text-[#dfb15b] underline font-semibold cursor-pointer"
+                      >
+                        Browse all products in Catalogue &rarr;
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -530,9 +561,9 @@ export const Header: React.FC<HeaderProps> = ({
                         setIsMobileMenuOpen(false);
                       }
                     }}
-                    aria-current={currentPath === link.path ? 'page' : undefined}
+                    aria-current={cleanCurrentPath === link.path ? 'page' : undefined}
                     className={`text-left text-sm tracking-widest py-3 border-b border-white/5 transition-colors ${
-                      currentPath === link.path ? 'text-[#dfb15b] font-bold' : 'text-white/85 hover:text-white'
+                      cleanCurrentPath === link.path ? 'text-[#dfb15b] font-bold' : 'text-white/85 hover:text-white'
                     }`}
                   >
                     {link.label}

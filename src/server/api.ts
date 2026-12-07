@@ -436,120 +436,158 @@ apiRouter.get('/collections/:slug', async (req: Request, res: Response) => {
 
 // Fabrics (Search & Filters)
 apiRouter.get('/fabrics', async (req: Request, res: Response) => {
-  const { search, category, fabricType, featured } = req.query;
+  const { search, category, collection, fabricType, featured } = req.query;
+
+  const filterFabricList = (list: any[]) => {
+    let result = list;
+
+    if (featured === 'true') {
+      result = result.filter((f) => Boolean(f.featured));
+    }
+
+    if (fabricType && typeof fabricType === 'string' && fabricType !== 'all') {
+      const ft = fabricType.toLowerCase();
+      result = result.filter((f) => (f.fabricType || '').toLowerCase().includes(ft));
+    }
+
+    if (category && typeof category === 'string' && category !== 'all') {
+      const catLower = category.toLowerCase();
+      if (catLower === 'sarees' || catLower === 'saree') {
+        result = result.filter(
+          (f) =>
+            (f.fabricType || '').toLowerCase().includes('saree') ||
+            (f.keywords || '').toLowerCase().includes('sri-sar')
+        );
+      } else if (
+        catLower === 'top-dupatta' ||
+        catLower === 'kurti-set' ||
+        catLower === 'kurti-sets'
+      ) {
+        result = result.filter(
+          (f) =>
+            (f.fabricType || '').toLowerCase().includes('top') ||
+            (f.fabricType || '').toLowerCase().includes('dupatta') ||
+            (f.keywords || '').toLowerCase().includes('sri-td')
+        );
+      } else if (catLower === 'fabrics' || catLower === 'fabric') {
+        result = result.filter(
+          (f) =>
+            (f.fabricType || '').toLowerCase().includes('fabric') ||
+            (f.fabricType || '').toLowerCase().includes('printed') ||
+            (f.keywords || '').toLowerCase().includes('sri-fab')
+        );
+      } else {
+        result = result.filter((f) =>
+          `${f.name || ''} ${f.description || ''} ${f.fabricType || ''} ${f.keywords || ''}`
+            .toLowerCase()
+            .includes(catLower)
+        );
+      }
+    }
+
+    if (collection && typeof collection === 'string' && collection !== 'all') {
+      const colLower = collection.toLowerCase();
+      if (colLower === 'pure-silk') {
+        result = result.filter(
+          (f) =>
+            (f.fabricType || '').toLowerCase().includes('saree') ||
+            /antique gold|woven|pallu|traditional/i.test(f.name || '')
+        );
+      } else if (colLower === 'royal-chinon') {
+        result = result.filter((f) =>
+          /ornamental|floral|maroon|festive|kurta|dupatta/i.test(
+            `${f.name || ''} ${f.fabricType || ''}`
+          )
+        );
+      } else if (colLower === 'organza') {
+        result = result.filter((f) =>
+          /floral|botanical|ivory|pink|peach|pastel|beige/i.test(f.name || '')
+        );
+      } else if (colLower === 'georgette-luxe') {
+        result = result.filter(
+          (f) =>
+            (f.fabricType || '').toLowerCase().includes('fabric') ||
+            /geometric|printed|indigo|teal|chevron/i.test(f.name || '')
+        );
+      }
+    }
+
+    if (search && typeof search === 'string' && search.trim()) {
+      const cleanQuery = search
+        .trim()
+        .toLowerCase()
+        .replace(/[-_/+&,.()'"!?:;]+/g, ' ')
+        .replace(/\s+/g, ' ');
+      const rawTokens = cleanQuery.split(' ').filter(Boolean);
+      const SYNONYMS: Record<string, string[]> = {
+        kurti: ['kurta', 'top', 'dupatta'],
+        kurtis: ['kurta', 'top', 'dupatta'],
+        suit: ['kurta', 'top', 'dupatta'],
+        suits: ['kurta', 'top', 'dupatta'],
+        sari: ['saree'],
+        saris: ['saree'],
+        sarees: ['saree'],
+        silk: ['antique gold', 'woven', 'festive', 'traditional', 'pallu', 'saree'],
+        dola: ['antique gold', 'woven', 'traditional', 'saree'],
+        banarasi: ['antique gold', 'woven', 'traditional', 'maroon', 'saree'],
+        cotton: ['botanical', 'block', 'kantha', 'dabu', 'kurta', 'fabric'],
+        muslin: ['kurta', 'dupatta', 'floral', 'ornamental'],
+        organza: ['floral', 'botanical', 'ornamental', 'pink', 'ivory'],
+        chinon: ['floral', 'festive', 'ornamental', 'maroon', 'pink'],
+        georgette: ['floral', 'printed', 'saree', 'fabric'],
+        yardage: ['fabric', 'printed'],
+        yardages: ['fabric', 'printed'],
+        unstitched: ['kurta', 'top', 'dupatta', 'fabric'],
+        gray: ['grey', 'charcoal'],
+        grey: ['gray', 'charcoal'],
+        multicolour: ['multicolor'],
+        multicolor: ['multicolour'],
+      };
+
+      result = result.filter((f) => {
+        const full = `${f.name || ''} ${f.fabricType || ''} ${f.description || ''} ${f.keywords || ''} ${f.designId || ''} ${f.composition || ''} ${f.applications || ''}`
+          .toLowerCase()
+          .replace(/[-_/+&,.()'"!?:;]+/g, ' ');
+        return rawTokens.every((tok) => {
+          const singular = tok.length >= 4 && tok.endsWith('s') ? tok.slice(0, -1) : tok;
+          const variants = [
+            tok,
+            ...(singular !== tok ? [singular] : []),
+            ...(SYNONYMS[tok] || []),
+            ...(SYNONYMS[singular] || []),
+          ];
+          return variants.some((v) => full.includes(v));
+        });
+      });
+    }
+
+    return result;
+  };
 
   try {
     if (isDatabaseConfigured()) {
-      let conditions: any[] = [eq(fabrics.isActive, true)];
-
-      if (featured === 'true') {
-        conditions.push(eq(fabrics.featured, true));
-      }
-
-      if (fabricType && typeof fabricType === 'string' && fabricType !== 'all') {
-        conditions.push(ilike(fabrics.fabricType, `%${fabricType}%`));
-      }
-
-      if (search && typeof search === 'string' && search.trim()) {
-        const rawTokens = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
-        const SYNONYMS: Record<string, string[]> = {
-          kurti: ['top', 'dupatta', 'kurta', 'set'],
-          kurtis: ['top', 'dupatta', 'kurta', 'set'],
-          suit: ['top', 'dupatta', 'kurta'],
-          suits: ['top', 'dupatta', 'kurta'],
-          sari: ['saree'],
-          saris: ['saree'],
-          sarees: ['saree'],
-          silk: ['saree', 'zari', 'gold', 'pallu', 'woven'],
-          cotton: ['kurta', 'dupatta', 'top', 'fabric'],
-          muslin: ['kurta', 'dupatta', 'top', 'fabric'],
-          organza: ['fabric', 'printed', 'dupatta', 'saree'],
-          georgette: ['fabric', 'printed', 'saree'],
-          yardage: ['fabric', 'printed'],
-          yardages: ['fabric', 'printed'],
-          unstitched: ['top', 'dupatta', 'fabric'],
-        };
-
-        for (const token of rawTokens) {
-          const variants = [token, ...(SYNONYMS[token] || [])];
-          const variantConditions = variants.flatMap((v) => {
-            const term = `%${v}%`;
-            return [
-              ilike(fabrics.name, term),
-              ilike(fabrics.fabricType, term),
-              ilike(fabrics.description, term),
-              ilike(fabrics.composition, term),
-              ilike(fabrics.applications, term),
-              ilike(fabrics.keywords, term),
-            ];
-          });
-          conditions.push(or(...variantConditions));
-        }
-      }
-
       const items = await db
         .select()
         .from(fabrics)
-        .where(and(...conditions))
+        .where(eq(fabrics.isActive, true))
         .orderBy(asc(fabrics.sortOrder), desc(fabrics.createdAt));
 
       if (items.length > 0) {
         const mappedItems = items.map((f: any) => ({
           ...f,
-          designId: f.keywords ? f.keywords.split(' ')[0] : (f.designId || `FAB${31003100 + f.id}`),
+          designId: f.keywords
+            ? f.keywords.split(' ')[0]
+            : f.designId || `FAB${31003100 + f.id}`,
           inStock: true,
         }));
-        return res.json(mappedItems);
+        return res.json(filterFabricList(mappedItems));
       }
     }
 
-    // Direct fallback from Excel catalog files
-    let excelFabrics = loadFabricsFromExcel();
-    if (fabricType && typeof fabricType === 'string' && fabricType !== 'all') {
-      const ft = fabricType.toLowerCase();
-      excelFabrics = excelFabrics.filter((f) => f.fabricType?.toLowerCase().includes(ft));
-    }
-    if (category && typeof category === 'string' && category !== 'all') {
-      const catLower = category.toLowerCase();
-      if (catLower === 'sarees' || catLower === 'saree') {
-        excelFabrics = excelFabrics.filter((f) => f.fabricType?.toLowerCase().includes('saree') || f.categoryId === 1);
-      } else if (catLower === 'top-dupatta' || catLower === 'kurti-set' || catLower === 'kurti-sets') {
-        excelFabrics = excelFabrics.filter((f) => f.fabricType?.toLowerCase().includes('top') || f.fabricType?.toLowerCase().includes('dupatta') || f.categoryId === 2);
-      } else if (catLower === 'fabrics' || catLower === 'fabric') {
-        excelFabrics = excelFabrics.filter((f) => f.fabricType?.toLowerCase().includes('fabric') || f.categoryId === 3 || f.keywords?.includes('SRI-FAB'));
-      }
-    }
-    if (search && typeof search === 'string' && search.trim()) {
-      const rawTokens = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      const SYNONYMS: Record<string, string[]> = {
-        kurti: ['top', 'dupatta', 'kurta', 'set'],
-        kurtis: ['top', 'dupatta', 'kurta', 'set'],
-        suit: ['top', 'dupatta', 'kurta'],
-        suits: ['top', 'dupatta', 'kurta'],
-        sari: ['saree'],
-        saris: ['saree'],
-        sarees: ['saree'],
-        silk: ['saree', 'zari', 'gold', 'pallu', 'woven'],
-        cotton: ['kurta', 'dupatta', 'top', 'fabric'],
-        muslin: ['kurta', 'dupatta', 'top', 'fabric'],
-        organza: ['fabric', 'printed', 'dupatta', 'saree'],
-        georgette: ['fabric', 'printed', 'saree'],
-        yardage: ['fabric', 'printed'],
-        yardages: ['fabric', 'printed'],
-        unstitched: ['top', 'dupatta', 'fabric'],
-      };
-
-      excelFabrics = excelFabrics.filter((f) => {
-        const full = `${f.name} ${f.fabricType || ''} ${f.description || ''} ${f.keywords || ''} ${f.composition || ''} ${f.applications || ''}`.toLowerCase();
-        return rawTokens.every((tok) => {
-          const variants = [tok, ...(SYNONYMS[tok] || [])];
-          return variants.some((v) => full.includes(v));
-        });
-      });
-    }
-    res.json(excelFabrics);
+    const excelFabrics = loadFabricsFromExcel();
+    res.json(filterFabricList(excelFabrics));
   } catch (_error: any) {
-    res.json(loadFabricsFromExcel());
+    res.json(filterFabricList(loadFabricsFromExcel()));
   }
 });
 

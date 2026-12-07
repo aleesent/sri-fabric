@@ -38,7 +38,9 @@ const AdminShopTheLook = React.lazy(() => import('./views/admin/AdminShopTheLook
 const AdminPromotionalEmails = React.lazy(() => import('./views/admin/AdminPromotionalEmails.tsx').then((m) => ({ default: m.AdminPromotionalEmails })));
 
 export default function App() {
-  const [currentPath, setCurrentPath] = useState<string>(() => window.location.pathname || '/');
+  const [currentPath, setCurrentPath] = useState<string>(
+    () => (window.location.pathname || '/') + (window.location.search || '')
+  );
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
   const [enquiryFabricName, setEnquiryFabricName] = useState<string>('');
 
@@ -52,10 +54,10 @@ export default function App() {
   });
   const [adminTab, setAdminTab] = useState<string>('dashboard');
 
-  // Handle URL history state & sync
+  // Handle URL history state & sync (preserve query params on Back/Forward)
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentPath(window.location.pathname);
+      setCurrentPath((window.location.pathname || '/') + (window.location.search || ''));
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     };
     window.addEventListener('popstate', handlePopState);
@@ -226,8 +228,9 @@ export default function App() {
       );
     }
 
-    // Parse query params for catalogue
-    const searchParams = new URLSearchParams(window.location.search);
+    // Parse query params directly from reactive currentPath so every search/filter change updates immediately
+    const queryString = currentPath.includes('?') ? currentPath.slice(currentPath.indexOf('?') + 1) : '';
+    const searchParams = new URLSearchParams(queryString);
     const catQuery = searchParams.get('category') || undefined;
     const searchQuery = searchParams.get('search') || searchParams.get('q') || undefined;
     const typeQuery = searchParams.get('fabricType') || searchParams.get('type') || undefined;
@@ -248,7 +251,7 @@ export default function App() {
               }
             />
             <CatalogueView
-              key={`search-${searchQuery || 'all'}-${typeQuery || 'all'}`}
+              key={`search-${typeQuery || 'all'}`}
               collectionType={
                 typeQuery === 'fabric'
                   ? 'fabric'
@@ -259,7 +262,7 @@ export default function App() {
                   : 'all'
               }
               initialCategory={catQuery}
-              initialSearch={searchQuery}
+              initialSearch={searchQuery || ''}
               initialFabricType={typeQuery}
               onViewFabric={(slug) => navigateTo(`/fabrics/${slug}`)}
               onRequestEnquiry={handleOpenEnquiry}
