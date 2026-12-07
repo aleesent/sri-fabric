@@ -1,5 +1,5 @@
 import { db, isDatabaseConfigured } from '../db/index.ts';
-import { fabrics, blogPosts } from '../db/schema.ts';
+import { fabrics, blogPosts, collections } from '../db/schema.ts';
 import { eq } from 'drizzle-orm';
 import { FALLBACK_BLOG_POSTS, loadFabricsFromExcel } from './fallbackData.ts';
 import { SEO_LOCATIONS } from '../data/seoLocations.ts';
@@ -47,7 +47,7 @@ export async function generateSitemapXml(baseUrl: string): Promise<string> {
   const cleanBase = baseUrl.replace(/\/+$/, '');
   const currentDate = new Date().toISOString().split('T')[0];
 
-  // 1. Core Primary Landing Pages
+  // 1. Core Primary Landing Pages (strictly self-canonical URLs)
   const corePages = [
     { path: '/', priority: '1.0', changefreq: 'daily' },
     { path: '/sarees', priority: '0.95', changefreq: 'daily' },
@@ -56,28 +56,36 @@ export async function generateSitemapXml(baseUrl: string): Promise<string> {
     { path: '/collections', priority: '0.90', changefreq: 'weekly' },
     { path: '/manufacturing', priority: '0.85', changefreq: 'monthly' },
     { path: '/about', priority: '0.85', changefreq: 'monthly' },
-    { path: '/global-reach', priority: '0.80', changefreq: 'monthly' },
     { path: '/contact', priority: '0.85', changefreq: 'monthly' },
     { path: '/blog', priority: '0.85', changefreq: 'weekly' },
   ];
 
-  // 2. High-Intent Category & Collection Deep Links
-  const categoryDeepLinks = [
-    { path: '/collections/pure-silk', priority: '0.85', changefreq: 'weekly' },
-    { path: '/collections/royal-chinon', priority: '0.85', changefreq: 'weekly' },
-    { path: '/collections/organza', priority: '0.85', changefreq: 'weekly' },
-    { path: '/collections/georgette-luxe', priority: '0.85', changefreq: 'weekly' },
-    { path: '/sarees?category=banarasi', priority: '0.85', changefreq: 'weekly' },
-    { path: '/sarees?category=dola-silk', priority: '0.85', changefreq: 'weekly' },
-    { path: '/sarees?category=tissue-organza', priority: '0.85', changefreq: 'weekly' },
-    { path: '/sarees?category=bridal', priority: '0.85', changefreq: 'weekly' },
-    { path: '/fabrics?category=pure-silk', priority: '0.85', changefreq: 'weekly' },
-    { path: '/fabrics?category=chinon', priority: '0.85', changefreq: 'weekly' },
-    { path: '/fabrics?category=organza', priority: '0.85', changefreq: 'weekly' },
-    { path: '/fabrics?category=georgette', priority: '0.85', changefreq: 'weekly' },
-    { path: '/top-dupatta?category=cotton', priority: '0.80', changefreq: 'weekly' },
-    { path: '/top-dupatta?category=muslin', priority: '0.80', changefreq: 'weekly' },
-  ];
+  // 2. Self-Canonical Collection Landing Pages (static core + active DB collections)
+  const collectionSlugSet = new Set<string>([
+    'pure-silk',
+    'royal-chinon',
+    'organza',
+    'georgette-luxe',
+  ]);
+  try {
+    if (isDatabaseConfigured()) {
+      const dbCols = await db
+        .select({ slug: collections.slug })
+        .from(collections)
+        .where(eq(collections.isActive, true));
+      for (const c of dbCols) {
+        if (c.slug) collectionSlugSet.add(c.slug);
+      }
+    }
+  } catch {
+    // use default collection slugs
+  }
+
+  const categoryDeepLinks = Array.from(collectionSlugSet).map((slug) => ({
+    path: `/collections/${slug}`,
+    priority: '0.85',
+    changefreq: 'weekly',
+  }));
 
   // 3. Location-Based Sourcing Hub Pages (Surat, Mumbai, Delhi, Kolkata, Chennai, Hyderabad, etc.)
   const locationPages = Object.keys(SEO_LOCATIONS).map((slug) => ({

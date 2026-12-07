@@ -17,7 +17,7 @@ export const FALLBACK_COLLECTION_ITEMS: CollectionCardItem[] = [
   {
     id: 'dresses',
     name: 'DRESSES',
-    link: '/dresses',
+    link: '/sarees',
     imageUrl: '/slides/hero-kurti-2.jpg',
     subtitle: 'Luxury Ethnic Ensembles',
     tag: 'Collection',
@@ -267,21 +267,20 @@ export const ShopByCollection: React.FC<ShopByCollectionProps> = ({
             const uniqueKey = `${item.id}-${idx}`;
             const isDuplicate = idx >= randomItems.length;
             return (
-              <div
+              <a
                 key={uniqueKey}
+                href={item.link}
                 data-category-card
-                role="button"
                 tabIndex={isDuplicate ? -1 : 0}
                 aria-hidden={isDuplicate || undefined}
                 aria-label={isDuplicate ? undefined : `View ${item.name}`}
-                onClick={() => handleItemClick(item)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
+                onClick={(e) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
                     e.preventDefault();
                     handleItemClick(item);
                   }
                 }}
-                className="group relative cursor-pointer shrink-0 rounded-lg sm:rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-colors duration-300 border border-stone-300/60 hover:border-[#dfb15b] w-[calc((100vw-34px)/2)] sm:w-[200px] lg:w-[230px] xl:w-[250px] aspect-[9/16] select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dfb15b]"
+                className="group relative block cursor-pointer shrink-0 rounded-lg sm:rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-colors duration-300 border border-stone-300/60 hover:border-[#dfb15b] w-[calc((100vw-34px)/2)] sm:w-[200px] lg:w-[230px] xl:w-[250px] aspect-[9/16] select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dfb15b]"
               >
                 <div className="absolute inset-0 w-full h-full bg-[#24060d] overflow-hidden">
                   <LazyImage
@@ -308,7 +307,7 @@ export const ShopByCollection: React.FC<ShopByCollectionProps> = ({
                     {item.name}
                   </h3>
                 </div>
-              </div>
+              </a>
             );
           })}
         </div>

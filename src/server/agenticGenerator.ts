@@ -162,12 +162,16 @@ export function generateLlmsTxt(baseUrl?: string): string {
 - [Fabrics](${origin}/fabrics): Direct-mill wholesale printed and dyed fabric yardages including Chinon, Georgette, Organza, Silk, Mul Cotton, and Modal.
 - [Top + Dupatta Sets](${origin}/top-dupatta): Wholesale unstitched top + dupatta suit sets, muslin sets, and coordinated ethnic wear materials.
 - [Manufacturing & Production](${origin}/manufacturing): Ready-stock collections, made-to-order production, customized textile solutions, and our 5-stage sourcing & production workflow.
-- [About Us](${origin}/about): Company background, digital fabric designing & printing studio, and founder story of Mr. Jignessh Mehta (founded in 2015).
+- [About Us](${origin}/about): Company background, digital fabric designing & printing studio, and founder story of Mr. Jignesh Mehta (founded in 2015).
 - [Contact](${origin}/contact): B2B wholesale enquiries, sample swatch requests, WhatsApp advisory desk, and Surat Ring Road Textile Market office details.
 
 ## Additional Resources
 
 - [Collections](${origin}/collections): Curated wholesale textile collections by weave and occasion.
+- [Pure Silk Collection](${origin}/collections/pure-silk): Wholesale Banarasi, Katan, and Dola silk sarees and fabric yardages from Surat.
+- [Royal Chinon Collection](${origin}/collections/royal-chinon): Wholesale printed and dyed Chinon fabrics for ethnic wear and boutiques.
+- [Organza Collection](${origin}/collections/organza): Wholesale silk organza and tissue organza fabrics and festive sarees.
+- [Georgette Luxe Collection](${origin}/collections/georgette-luxe): Wholesale digital-printed and dyed viscose georgette yardages.
 - [Textile Insights & Blog](${origin}/blog): B2B textile sourcing guides and industry insights from Surat.
 - [Regional Sourcing Hubs](${origin}/locations/india): Wholesale supply information for Surat, Gujarat, Mumbai, Delhi NCR, Ahmedabad, Jaipur, Bengaluru, and pan-India dispatch.
 
@@ -223,7 +227,21 @@ export async function generateAiCatalogJson(baseUrl?: string): Promise<Record<st
     // use fallback blog posts
   }
 
-  const coreRoutes = ['/', '/sarees', '/fabrics', '/top-dupatta', '/manufacturing', '/about', '/contact', '/collections', '/blog'];
+  const coreRoutes = [
+    '/',
+    '/sarees',
+    '/fabrics',
+    '/top-dupatta',
+    '/manufacturing',
+    '/about',
+    '/contact',
+    '/collections',
+    '/collections/pure-silk',
+    '/collections/royal-chinon',
+    '/collections/organza',
+    '/collections/georgette-luxe',
+    '/blog',
+  ];
   const pages = coreRoutes
     .filter((route) => Boolean(PAGE_SEO_CONFIG[route]))
     .map((route) => {

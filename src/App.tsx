@@ -178,6 +178,18 @@ export default function App() {
       return <BlogView initialSlug={slug} onNavigate={navigateTo} />;
     }
 
+    if (currentPath.startsWith('/collections/')) {
+      const slug = currentPath.replace('/collections/', '').split('?')[0].replace(/\/+$/, '');
+      return (
+        <CollectionsView
+          initialSlug={slug}
+          onViewFabric={(s) => navigateTo(`/fabrics/${s}`)}
+          onRequestEnquiry={handleOpenEnquiry}
+          onNavigate={navigateTo}
+        />
+      );
+    }
+
     // 3. Location-Based Sourcing Hub Routing
     if (currentPath.startsWith('/locations/')) {
       const slug = currentPath.replace('/locations/', '').split('?')[0];
@@ -318,13 +330,11 @@ export default function App() {
 
       case '/collections':
         return (
-          <>
-            <SEOHead {...PAGE_SEO_CONFIG['/collections']} />
-            <CollectionsView
-              onViewFabric={(slug) => navigateTo(`/fabrics/${slug}`)}
-              onRequestEnquiry={handleOpenEnquiry}
-            />
-          </>
+          <CollectionsView
+            onViewFabric={(slug) => navigateTo(`/fabrics/${slug}`)}
+            onRequestEnquiry={handleOpenEnquiry}
+            onNavigate={navigateTo}
+          />
         );
 
       case '/about':
@@ -371,6 +381,7 @@ export default function App() {
 
       case '/contact':
       case '/contact-us':
+      case '/enquiry':
         return (
           <>
             <SEOHead {...PAGE_SEO_CONFIG['/contact']} />

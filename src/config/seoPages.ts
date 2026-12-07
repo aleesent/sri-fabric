@@ -16,14 +16,27 @@ export const SITE_NAME = 'SRI FABRIC';
 export const DEFAULT_ROBOTS =
   'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
-const ORGANIZATION_SCHEMA = {
+export const ORGANIZATION_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   '@id': `${SITE_URL}/#organization`,
   name: 'SRI FABRIC',
   alternateName: ['Sri Fabric Surat', 'Sri Fabrics B2B', 'SRI Fabrics'],
   url: SITE_URL,
-  logo: `${SITE_URL}/logo.png`,
+  logo: {
+    '@type': 'ImageObject',
+    url: `${SITE_URL}/logo.png`,
+    width: 512,
+    height: 512,
+  },
+  foundingDate: '2015',
+  founder: {
+    '@type': 'Person',
+    name: 'Mr. Jignesh Mehta',
+    jobTitle: 'Founder',
+  },
+  email: 'info@srifabrics.com',
+  telephone: '+91-98751-98837',
   description:
     'B2B textile wholesale supplier, ethnic wear wholesaler, and textile production partner based in Surat, Gujarat, India specializing in wholesale sarees, fabrics, top + dupatta sets, and digital fabric printing.',
   address: {
@@ -34,17 +47,20 @@ const ORGANIZATION_SCHEMA = {
     postalCode: '395002',
     addressCountry: 'IN',
   },
-  contactPoint: {
-    '@type': 'ContactPoint',
-    telephone: '+91-98751-98837',
-    contactType: 'B2B Sales & Wholesale Enquiries',
-    areaServed: ['IN', 'Worldwide'],
-    availableLanguage: ['English', 'Hindi', 'Gujarati'],
-  },
+  contactPoint: [
+    {
+      '@type': 'ContactPoint',
+      telephone: '+91-98751-98837',
+      email: 'info@srifabrics.com',
+      contactType: 'sales',
+      areaServed: ['IN', 'Worldwide'],
+      availableLanguage: ['English', 'Hindi', 'Gujarati'],
+    },
+  ],
   sameAs: ['https://www.linkedin.com/company/sri-fabrics/'],
 };
 
-const WHOLESALE_STORE_SCHEMA = {
+export const WHOLESALE_STORE_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': 'WholesaleStore',
   '@id': `${SITE_URL}/#store`,
@@ -78,7 +94,7 @@ const WHOLESALE_STORE_SCHEMA = {
   areaServed: ['Surat', 'Gujarat', 'India', 'Worldwide'],
 };
 
-const createBreadcrumb = (items: Array<{ name: string; path: string }>) => ({
+export const createBreadcrumb = (items: Array<{ name: string; path: string }>) => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: items.map((item, idx) => ({
@@ -94,7 +110,7 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
     path: '/',
     title: 'SRI FABRIC – Wholesale Fabrics & Sarees Supplier in Surat',
     description:
-      'SRI FABRIC is a trusted Surat B2B wholesale supplier for sarees, printed fabric yardages, top + dupatta sets, and made-to-order textile production.',
+      'Source wholesale sarees, printed fabric yardages, top + dupatta sets & custom B2B textile production directly from SRI FABRIC in Surat, Gujarat.',
     keywords:
       'SRI FABRIC, fabric wholesale Surat, wholesale sarees Surat, B2B fabric Surat, textile manufacturer in Surat, textile wholesale supplier in Surat, ethnic wear wholesale, bulk fabric supplier India, digital printed fabrics Surat, top dupatta wholesale Surat, Ring Road textile market Surat, textile sourcing India',
     canonicalPath: '/',
@@ -111,12 +127,67 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
         '@id': `${SITE_URL}/#website`,
         url: `${SITE_URL}/`,
         name: 'SRI FABRIC',
+        inLanguage: 'en-IN',
         publisher: { '@id': `${SITE_URL}/#organization` },
         potentialAction: {
           '@type': 'SearchAction',
           target: `${SITE_URL}/search?search={search_term_string}`,
           'query-input': 'required name=search_term_string',
         },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: 'Why is SRI FABRIC regarded as a leading fabric wholesaler and manufacturer in Surat?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Operating in the heart of Surat’s Ring Road Textile Market, SRI FABRIC combines modern rapier and Jacquard weaving with industrial-grade digital textile printing, supplying boutiques, retailers, and garment manufacturers with direct mill pricing and dependable delivery.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'What is the Minimum Order Quantity (MOQ) for wholesale fabrics, sarees, and suits?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'For catalogued ready-stock fabrics and running saree collections, standard MOQ starts from 50 to 100 meters per design or 10–20 sarees per set, with customized MOQs available for made-to-order production.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'Can fashion designers, boutiques, and apparel brands request physical fabric sample swatches?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Yes. SRI FABRIC provides curated swatch folders, feeler cuts, and digital strike-offs delivered directly to design studios and production facilities across India and worldwide.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'What wholesale fabrics and ethnic collections are available at SRI FABRIC?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'SRI FABRIC supplies wholesale bridal and festive sarees, viscose chinon, organza, modal chanderi, georgette, crepe, digital printed dupattas, unstitched top + dupatta suits, and custom Jacquard woven textiles.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'How fast are wholesale textile consignments dispatched from Surat to other cities?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Bulk dispatches from Surat typically reach Mumbai and Ahmedabad within 24 hours, Delhi and Jaipur in 48 hours, and Bengaluru and Chennai in 48 to 72 hours with consignment tracking.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'How can wholesale buyers submit bulk enquiries or schedule a mill visit in Surat?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Wholesale buyers can submit bulk enquiries online, connect via WhatsApp at +91 98751 98837, or schedule a viewing at SRI FABRIC in Ring Road Textile Market, Surat.',
+            },
+          },
+        ],
       },
     ],
   },
@@ -125,7 +196,7 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
     path: '/sarees',
     title: 'Wholesale Sarees Surat | Bulk Saree Supplier – SRI FABRIC',
     description:
-      'Source wholesale sarees directly from SRI FABRIC in Surat. Explore Banarasi, Dola silk, organza, chinon, and festive sarees for retail and bulk B2B orders.',
+      'Buy wholesale sarees direct from SRI FABRIC Surat. Explore Banarasi, Dola silk, organza, chinon & festive sarees for retailers, boutiques & B2B bulk orders.',
     keywords:
       'wholesale sarees Surat, wholesale saree supplier, Surat saree wholesaler, B2B saree supplier India, Banarasi sarees wholesale Surat, Dola silk saree wholesale, organza saree wholesale Surat, chinon saree supplier, bridal sarees wholesale, ethnic wear wholesale Surat, bulk sarees India',
     canonicalPath: '/sarees',
@@ -142,6 +213,7 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
         description:
           'Wholesale sarees in Banarasi, Dola silk, tissue organza, chinon, and festive ethnic collections for B2B buyers across India and international markets.',
         url: `${SITE_URL}/sarees`,
+        inLanguage: 'en-IN',
         isPartOf: { '@id': `${SITE_URL}/#website` },
         about: {
           '@type': 'OfferCatalog',
@@ -159,7 +231,7 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
     path: '/fabrics',
     title: 'Wholesale Fabrics Surat | Bulk Fabric Yardages – SRI FABRIC',
     description:
-      'Explore B2B wholesale fabric yardages from Surat including pure silk, chinon, organza, georgette, cotton, and custom digital printed textiles for brands.',
+      'Explore B2B wholesale fabric yardages from Surat including pure silk, chinon, organza, georgette, cotton & custom digital printed textiles for brands.',
     keywords:
       'fabric wholesale Surat, wholesale fabrics Surat, B2B fabric Surat, bulk fabric supplier India, digital printed fabrics Surat, pure silk fabric wholesale, viscose chinon fabric Surat, organza fabric wholesale, georgette fabric supplier, dress material fabric wholesale, Surat textile market fabrics',
     canonicalPath: '/fabrics',
@@ -176,6 +248,7 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
         description:
           'Wholesale fabric yardages including pure silk, chinon, organza, georgette, cotton, and digital printed textiles for garment makers, boutiques, and retailers.',
         url: `${SITE_URL}/fabrics`,
+        inLanguage: 'en-IN',
         isPartOf: { '@id': `${SITE_URL}/#website` },
         about: {
           '@type': 'OfferCatalog',
@@ -193,7 +266,7 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
     path: '/top-dupatta',
     title: 'Top + Dupatta Sets Wholesale Surat | Suits – SRI FABRIC',
     description:
-      'Browse wholesale unstitched top and dupatta sets from SRI FABRIC Surat. Curated cotton, muslin, silk blend, and printed ethnic ensembles for boutiques.',
+      'Browse wholesale unstitched top and dupatta sets from SRI FABRIC Surat. Curated cotton, muslin, silk blend & printed ethnic ensembles for boutiques.',
     keywords:
       'top dupatta wholesale Surat, unstitched suit sets wholesale Surat, wholesale kurti sets Surat, ethnic wear wholesale, muslin suit fabric wholesale, digital print dupatta wholesale, boutique dress material supplier Surat, wholesale salwar suit sets India, bulk ethnic suits Surat',
     canonicalPath: '/top-dupatta',
@@ -210,6 +283,7 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
         description:
           'Wholesale unstitched top and dupatta ensembles, kurti sets, and coordinated ethnic dress materials supplied from Surat for boutiques and retailers.',
         url: `${SITE_URL}/top-dupatta`,
+        inLanguage: 'en-IN',
         isPartOf: { '@id': `${SITE_URL}/#website` },
         about: {
           '@type': 'OfferCatalog',
@@ -225,9 +299,9 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
 
   '/manufacturing': {
     path: '/manufacturing',
-    title: 'Manufacturing & Textile Production in Surat – SRI FABRIC',
+    title: 'Textile Manufacturing & B2B Production Surat – SRI FABRIC',
     description:
-      'Explore SRI FABRIC Surat textile production capabilities: ready-stock wholesale collections, made-to-order production, and customized B2B textile sourcing.',
+      'Partner with SRI FABRIC Surat for ready-stock wholesale collections, made-to-order textile production, digital printing & customized B2B fabric sourcing.',
     keywords:
       'Textile Manufacturer in Surat, Textile Wholesale Supplier in Surat, B2B Fabric Surat, Fabric Wholesale Surat, Wholesale Saree Supplier, Ethnic Wear Wholesale, Textile Sourcing India, Bulk Fabric Supplier India, Made-to-Order Textile Production, custom textile production Surat',
     canonicalPath: '/manufacturing',
@@ -244,6 +318,7 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
         description:
           'Ready-stock wholesale collections, made-to-order textile production, and customized B2B textile sourcing solutions from SRI FABRIC in Surat, Gujarat, India.',
         url: `${SITE_URL}/manufacturing`,
+        inLanguage: 'en-IN',
         isPartOf: { '@id': `${SITE_URL}/#website` },
         mainEntity: {
           '@type': 'Service',
@@ -305,11 +380,11 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
 
   '/about': {
     path: '/about',
-    title: 'About SRI FABRIC | Textile & Digital Print Partner, Surat',
+    title: 'About SRI FABRIC | Digital Print & Textile Mill, Surat',
     description:
-      'Learn about SRI FABRIC in Surat, Gujarat—our founder vision, digital fabric designing and printing expertise, and commitment to quality B2B partnerships.',
+      'Discover SRI FABRIC Surat—founded in 2015 by Mr. Jignesh Mehta with 30 years of textile expertise in digital fabric printing and B2B wholesale supply.',
     keywords:
-      'About SRI FABRIC, SRI FABRIC Surat, Jignessh Mehta SRI FABRIC, digital fabric printing Surat, textile company Surat Gujarat, custom fabric printing studio India, B2B textile partner Surat, Ring Road textile supplier',
+      'About SRI FABRIC, SRI FABRIC Surat, Jignesh Mehta SRI FABRIC, digital fabric printing Surat, textile company Surat Gujarat, custom fabric printing studio India, B2B textile partner Surat, Ring Road textile supplier',
     canonicalPath: '/about',
     ogImage: '/sri2.webp',
     ogImageAlt: 'About SRI FABRIC — Surat Textile & Digital Fabric Printing Partner',
@@ -322,8 +397,9 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
         '@id': `${SITE_URL}/about#webpage`,
         name: 'About SRI FABRIC Surat',
         description:
-          'About SRI FABRIC, our digital fabric designing and printing studio in Surat, founder Mr. Jignessh Mehta, and our quality-first B2B textile philosophy.',
+          'About SRI FABRIC, our digital fabric designing and printing studio in Surat, founder Mr. Jignesh Mehta, and our quality-first B2B textile philosophy.',
         url: `${SITE_URL}/about`,
+        inLanguage: 'en-IN',
         isPartOf: { '@id': `${SITE_URL}/#website` },
         mainEntity: ORGANIZATION_SCHEMA,
       },
@@ -336,9 +412,9 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
 
   '/contact': {
     path: '/contact',
-    title: 'Contact SRI FABRIC Surat | Wholesale Enquiry & Swatches',
+    title: 'Contact SRI FABRIC Surat | Wholesale Quotes & Swatches',
     description:
-      'Contact SRI FABRIC in Surat, Gujarat for wholesale saree and fabric quotations, custom production enquiries, swatch requests, and B2B consultations.',
+      'Contact SRI FABRIC at Ring Road Textile Market, Surat for wholesale saree & fabric quotations, sample swatch folders, and custom B2B textile orders.',
     keywords:
       'contact SRI FABRIC, SRI FABRIC Surat address, Ring Road textile market Surat contact, wholesale fabric enquiry Surat, B2B saree supplier phone number, fabric sample swatch request India, Surat textile wholesale office',
     canonicalPath: '/contact',
@@ -355,6 +431,7 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
         description:
           'Connect with SRI FABRIC in Surat, Gujarat for B2B wholesale fabric enquiries, swatch folders, and customized textile production consultations.',
         url: `${SITE_URL}/contact`,
+        inLanguage: 'en-IN',
         isPartOf: { '@id': `${SITE_URL}/#website` },
         mainEntity: WHOLESALE_STORE_SCHEMA,
       },
@@ -397,9 +474,9 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
 
   '/collections': {
     path: '/collections',
-    title: 'Wholesale Textile Collections & Lookbooks – SRI FABRIC Surat',
+    title: 'Wholesale Textile Collections & Lookbooks – SRI FABRIC',
     description:
-      'Explore curated wholesale saree, fabric, and ethnic textile collections from SRI FABRIC Surat for boutiques, fashion labels, and wholesale buyers.',
+      'Explore curated wholesale silk, royal chinon, organza & georgette textile collections from SRI FABRIC Surat for boutiques, designers & bulk buyers.',
     keywords:
       'textile collections Surat, wholesale saree lookbook, silk fabric collections, organza textile collection, chinon fabrics Surat, B2B ethnic wear lookbook',
     canonicalPath: '/collections',
@@ -411,10 +488,13 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
       {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
+        '@id': `${SITE_URL}/collections#webpage`,
         name: 'Curated Textile Collections | SRI FABRIC Surat',
         description:
           'Curated fabric and saree capsules for boutiques, retailers, and fashion brands.',
         url: `${SITE_URL}/collections`,
+        inLanguage: 'en-IN',
+        isPartOf: { '@id': `${SITE_URL}/#website` },
       },
       createBreadcrumb([
         { name: 'Home', path: '/' },
@@ -423,11 +503,139 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
     ],
   },
 
+  '/collections/pure-silk': {
+    path: '/collections/pure-silk',
+    title: 'Pure Silk Wholesale Fabrics & Sarees Surat – SRI FABRIC',
+    description:
+      'Source pure mulberry, dola & katan silk wholesale fabrics and bridal sarees directly from SRI FABRIC Surat. Request swatch folders and B2B bulk pricing.',
+    keywords:
+      'pure silk wholesale Surat, mulberry silk fabric supplier India, dola silk wholesale, katan silk sarees Surat, bridal silk fabric B2B, SRI FABRIC pure silk',
+    canonicalPath: '/collections/pure-silk',
+    ogImage: '/slides/saree-heritage.jpg',
+    ogImageAlt: 'Pure Silk Wholesale Collection — SRI FABRIC Surat',
+    ogType: 'website',
+    robots: DEFAULT_ROBOTS,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        '@id': `${SITE_URL}/collections/pure-silk#webpage`,
+        name: 'Pure Silk Wholesale Collection | SRI FABRIC Surat',
+        description:
+          'Pure mulberry, dola, and Banarasi katan silk wholesale fabrics and sarees sourced directly from Surat.',
+        url: `${SITE_URL}/collections/pure-silk`,
+        inLanguage: 'en-IN',
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+      },
+      createBreadcrumb([
+        { name: 'Home', path: '/' },
+        { name: 'Collections', path: '/collections' },
+        { name: 'Pure Silk', path: '/collections/pure-silk' },
+      ]),
+    ],
+  },
+
+  '/collections/royal-chinon': {
+    path: '/collections/royal-chinon',
+    title: 'Royal Chinon Wholesale Fabrics Surat – SRI FABRIC',
+    description:
+      'Buy fluid royal viscose chinon fabrics & digital printed chinon yardages wholesale from SRI FABRIC Surat for anarkalis, sarees, kurtis & couture labels.',
+    keywords:
+      'chinon fabric wholesale Surat, royal viscose chinon supplier, digital print chinon fabric India, wholesale chinon sarees Surat, B2B chinon yardage, SRI FABRIC',
+    canonicalPath: '/collections/royal-chinon',
+    ogImage: '/slides/hero-fabrics-5.jpg',
+    ogImageAlt: 'Royal Chinon Wholesale Fabric Collection — SRI FABRIC Surat',
+    ogType: 'website',
+    robots: DEFAULT_ROBOTS,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        '@id': `${SITE_URL}/collections/royal-chinon#webpage`,
+        name: 'Royal Chinon Wholesale Collection | SRI FABRIC Surat',
+        description:
+          'Fluid viscose chinon base fabrics and digital printed chinon collections for ethnic wear brands and boutiques.',
+        url: `${SITE_URL}/collections/royal-chinon`,
+        inLanguage: 'en-IN',
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+      },
+      createBreadcrumb([
+        { name: 'Home', path: '/' },
+        { name: 'Collections', path: '/collections' },
+        { name: 'Royal Chinon', path: '/collections/royal-chinon' },
+      ]),
+    ],
+  },
+
+  '/collections/organza': {
+    path: '/collections/organza',
+    title: 'Organza & Tissue Wholesale Fabrics Surat – SRI FABRIC',
+    description:
+      'Explore translucent glass organza, tissue organza & digital printed organza fabrics wholesale from SRI FABRIC Surat for modern sarees and designer wear.',
+    keywords:
+      'organza fabric wholesale Surat, tissue organza supplier India, glass organza sarees wholesale, digital print organza Surat, B2B organza yardages, SRI FABRIC',
+    canonicalPath: '/collections/organza',
+    ogImage: '/slides/hero-sarees-2.jpg',
+    ogImageAlt: 'Organza & Tissue Wholesale Collection — SRI FABRIC Surat',
+    ogType: 'website',
+    robots: DEFAULT_ROBOTS,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        '@id': `${SITE_URL}/collections/organza#webpage`,
+        name: 'Organza Wholesale Collection | SRI FABRIC Surat',
+        description:
+          'Translucent glass organzas, tissue organza, and printed saree textiles supplied wholesale from Surat.',
+        url: `${SITE_URL}/collections/organza`,
+        inLanguage: 'en-IN',
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+      },
+      createBreadcrumb([
+        { name: 'Home', path: '/' },
+        { name: 'Collections', path: '/collections' },
+        { name: 'Organza', path: '/collections/organza' },
+      ]),
+    ],
+  },
+
+  '/collections/georgette-luxe': {
+    path: '/collections/georgette-luxe',
+    title: 'Georgette Luxe Wholesale Fabrics Surat – SRI FABRIC',
+    description:
+      'Source high-twist crepe georgette & digital printed georgette fabrics wholesale from SRI FABRIC Surat with superior bounce, drape & vibrant dye retention.',
+    keywords:
+      'georgette fabric wholesale Surat, viscose georgette supplier India, digital printed georgette Surat, crepe georgette B2B wholesale, saree georgette yardage',
+    canonicalPath: '/collections/georgette-luxe',
+    ogImage: '/slides/hero-fabrics-2.jpg',
+    ogImageAlt: 'Georgette Luxe Wholesale Collection — SRI FABRIC Surat',
+    ogType: 'website',
+    robots: DEFAULT_ROBOTS,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        '@id': `${SITE_URL}/collections/georgette-luxe#webpage`,
+        name: 'Georgette Luxe Wholesale Collection | SRI FABRIC Surat',
+        description:
+          'High-twist crepe and viscose georgette wholesale yardages engineered for graceful drape and digital prints.',
+        url: `${SITE_URL}/collections/georgette-luxe`,
+        inLanguage: 'en-IN',
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+      },
+      createBreadcrumb([
+        { name: 'Home', path: '/' },
+        { name: 'Collections', path: '/collections' },
+        { name: 'Georgette Luxe', path: '/collections/georgette-luxe' },
+      ]),
+    ],
+  },
+
   '/blog': {
     path: '/blog',
-    title: 'Textile Sourcing & Wholesale Fabric Blog – SRI FABRIC Surat',
+    title: 'Textile Sourcing & Wholesale Fabric Blog – SRI FABRIC',
     description:
-      'Read B2B textile sourcing guides, Surat fabric wholesale market insights, digital printing tips, and ethnic apparel advice from SRI FABRIC.',
+      'Read B2B textile sourcing guides, Surat fabric wholesale market insights, digital printing tips & ethnic apparel advice from SRI FABRIC experts.',
     keywords:
       'textile blog India, fabric sourcing guide, Surat wholesale textile market tips, digital fabric printing guide, B2B textile insights, saree wholesale trends',
     canonicalPath: '/blog',
@@ -439,9 +647,12 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
       {
         '@context': 'https://schema.org',
         '@type': 'Blog',
+        '@id': `${SITE_URL}/blog#webpage`,
         name: 'SRI FABRIC Textile Insights & Sourcing Guide',
         description: 'B2B fabric sourcing guides and industry articles from Surat.',
         url: `${SITE_URL}/blog`,
+        inLanguage: 'en-IN',
+        publisher: { '@id': `${SITE_URL}/#organization` },
       },
       createBreadcrumb([
         { name: 'Home', path: '/' },
@@ -457,7 +668,7 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
       'Partner with SRI FABRIC Surat for international B2B wholesale saree and fabric sourcing with organized export coordination for global buyers.',
     keywords:
       'Indian fabric export, textile export Surat, wholesale saree exporter India, international B2B fabric sourcing, Indian ethnic textile supplier worldwide',
-    canonicalPath: '/global-reach',
+    canonicalPath: '/about',
     ogImage: '/slides/hero-fabrics-home.jpg',
     ogImageAlt: 'SRI FABRIC International B2B Textile Supply from Surat',
     ogType: 'website',
@@ -469,18 +680,19 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
         name: 'International B2B Textile Supply | SRI FABRIC Surat',
         description:
           'Wholesale sarees, fabrics, and customized textile supply from Surat for domestic and international buyers.',
-        url: `${SITE_URL}/global-reach`,
+        url: `${SITE_URL}/about`,
+        inLanguage: 'en-IN',
       },
       createBreadcrumb([
         { name: 'Home', path: '/' },
-        { name: 'Global Reach', path: '/global-reach' },
+        { name: 'About Us', path: '/about' },
       ]),
     ],
   },
 
   '/search': {
     path: '/search',
-    title: 'Search Wholesale Sarees, Fabrics & Suits – SRI FABRIC Surat',
+    title: 'Search Wholesale Sarees, Fabrics & Suits – SRI FABRIC',
     description:
       'Search SRI FABRIC Surat wholesale catalogue across sarees, printed fabric yardages, and unstitched top + dupatta sets for bulk B2B orders.',
     keywords:
@@ -505,7 +717,7 @@ export const PAGE_SEO_CONFIG: Record<string, PageSeoConfig> = {
   },
 };
 
-const ROUTE_ALIASES: Record<string, string> = {
+export const ROUTE_ALIASES: Record<string, string> = {
   '/home': '/',
   '/saree': '/sarees',
   '/shop': '/sarees',
@@ -518,14 +730,27 @@ const ROUTE_ALIASES: Record<string, string> = {
   '/topdupatta': '/top-dupatta',
   '/about-us': '/about',
   '/contact-us': '/contact',
+  '/enquiry': '/contact',
   '/catalogue': '/search',
   '/all-products': '/search',
   '/all': '/search',
 };
 
+export const LOCATION_REDIRECT_MAP: Record<string, string> = {
+  '/fabric-wholesale-surat': '/locations/surat',
+  '/textile-wholesale-gujarat': '/locations/gujarat',
+  '/b2b-fabric-ahmedabad': '/locations/ahmedabad',
+  '/wholesale-fabric-mumbai': '/locations/mumbai',
+  '/b2b-textile-delhi': '/locations/delhi',
+  '/wholesale-fabric-jaipur': '/locations/jaipur',
+  '/fabric-wholesale-bengaluru': '/locations/bengaluru',
+  '/b2b-textile-india': '/locations/india',
+  '/locations': '/locations/india',
+};
+
 export function normalizeSeoPathname(rawPath: string): string {
   const clean = (rawPath || '/').split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
-  return ROUTE_ALIASES[clean] || clean;
+  return ROUTE_ALIASES[clean] || LOCATION_REDIRECT_MAP[clean] || clean;
 }
 
 export function resolveStaticPageSeo(rawPath: string): PageSeoConfig {

@@ -4,9 +4,16 @@ import path from 'path';
 import { defineConfig, Plugin } from 'vite';
 import express from 'express';
 import { apiRouter } from './src/server/api.ts';
-import { injectRouteSeoHtml } from './src/server/seoHtmlInjector.ts';
+import { injectRouteSeoHtmlAsync } from './src/server/seoHtmlInjector.ts';
 import { generateRobotsTxt, generateSitemapXml } from './src/server/sitemapGenerator.ts';
 import { generateAiCatalogJson, generateLlmsTxt } from './src/server/agenticGenerator.ts';
+import { LOCATION_REDIRECT_MAP, ROUTE_ALIASES } from './src/config/seoPages.ts';
+
+const CANONICAL_301_REDIRECTS: Record<string, string> = {
+  ...ROUTE_ALIASES,
+  ...LOCATION_REDIRECT_MAP,
+  '/global-reach': '/about',
+};
 
 function expressApiPlugin(): Plugin {
   return {
@@ -16,6 +23,22 @@ function expressApiPlugin(): Plugin {
       app.use(express.json({ limit: '10mb' }));
       app.use(express.urlencoded({ extended: true, limit: '10mb' }));
       app.use('/', apiRouter);
+
+      // Canonical 301 alias consolidation (matches server.ts)
+      server.middlewares.use((req, res, next) => {
+        if (req.method === 'GET' && req.url) {
+          const [rawPath, rawQuery] = req.url.split('?');
+          const cleanPath = (rawPath || '/').replace(/\/+$/, '') || '/';
+          const redirectTarget = CANONICAL_301_REDIRECTS[cleanPath];
+          if (redirectTarget && redirectTarget !== cleanPath) {
+            res.statusCode = 301;
+            res.setHeader('Location', rawQuery ? `${redirectTarget}?${rawQuery}` : redirectTarget);
+            res.end();
+            return;
+          }
+        }
+        next();
+      });
 
       // Dynamic robots.txt and sitemap.xml in dev mode
       server.middlewares.use('/robots.txt', (req, res) => {
@@ -91,9 +114,9 @@ function expressApiPlugin(): Plugin {
         });
       });
     },
-    transformIndexHtml(html, ctx) {
+    async transformIndexHtml(html, ctx) {
       const reqUrl = ctx.originalUrl || ctx.path || '/';
-      return injectRouteSeoHtml(html, reqUrl);
+      return injectRouteSeoHtmlAsync(html, reqUrl);
     },
   };
 }

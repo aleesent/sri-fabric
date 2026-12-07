@@ -232,19 +232,24 @@ export const BlogView: React.FC<BlogViewProps> = ({ initialSlug, onNavigate }) =
   // ========================================================
   if (selectedPost) {
     const otherPost = posts.find((p) => p.id !== selectedPost.id);
+    const resolvedFeaturedImage = selectedPost.featuredImageUrl
+      ? /^https?:\/\//i.test(selectedPost.featuredImageUrl)
+        ? selectedPost.featuredImageUrl
+        : `https://www.srifabric.com${selectedPost.featuredImageUrl.startsWith('/') ? '' : '/'}${selectedPost.featuredImageUrl}`
+      : 'https://www.srifabric.com/slides/hero-fabrics-home.jpg';
 
     const articleJsonLd = [
       {
         '@context': 'https://schema.org',
-        '@type': 'Article',
+        '@type': 'BlogPosting',
         headline: selectedPost.title,
         description: selectedPost.excerpt,
-        image: selectedPost.featuredImageUrl ? [`https://www.srifabric.com${selectedPost.featuredImageUrl}`] : ['https://www.srifabric.com/slides/hero-fabrics-home.jpg'],
+        image: [resolvedFeaturedImage],
         datePublished: selectedPost.publishDate || '2026-01-15T09:00:00+05:30',
         dateModified: selectedPost.publishDate || '2026-03-20T10:00:00+05:30',
         author: {
           '@type': 'Organization',
-          name: 'SRI FABRIC Textile Advisory Team',
+          name: selectedPost.author || 'SRI FABRIC Textile Advisory Team',
         },
         publisher: {
           '@type': 'Organization',
@@ -254,7 +259,10 @@ export const BlogView: React.FC<BlogViewProps> = ({ initialSlug, onNavigate }) =
             url: 'https://www.srifabric.com/logo.png',
           },
         },
-        mainEntityOfPage: `https://www.srifabric.com/blog/${selectedPost.slug}`,
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': `https://www.srifabric.com/blog/${selectedPost.slug}`,
+        },
       },
       {
         '@context': 'https://schema.org',
@@ -289,7 +297,8 @@ export const BlogView: React.FC<BlogViewProps> = ({ initialSlug, onNavigate }) =
           description={selectedPost.excerpt}
           keywords={`${selectedPost.title}, textile blog Surat, fabric sourcing guide India, B2B textile manufacturing insights, Surat textile market trends`}
           canonicalPath={`/blog/${selectedPost.slug}`}
-          ogImage={selectedPost.featuredImageUrl || '/slides/hero-fabrics-home.jpg'}
+          ogImage={resolvedFeaturedImage}
+          ogImageAlt={`${selectedPost.title} — SRI FABRIC Surat`}
           ogType="article"
           jsonLd={articleJsonLd}
         />
@@ -298,15 +307,21 @@ export const BlogView: React.FC<BlogViewProps> = ({ initialSlug, onNavigate }) =
           
           {/* Top Bar Navigation & Actions */}
           <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-stone-200/80">
-            <button
-              onClick={handleBackToList}
+            <a
+              href="/blog"
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                  e.preventDefault();
+                  handleBackToList();
+                }
+              }}
               className="group inline-flex items-center gap-2 text-xs sm:text-sm font-semibold uppercase tracking-wider text-[#4a1122] hover:text-[#781934] transition-colors cursor-pointer"
             >
               <div className="w-7 h-7 rounded-full bg-stone-200/80 group-hover:bg-[#4a1122] group-hover:text-white flex items-center justify-center transition-colors">
                 <ArrowLeft className="w-3.5 h-3.5" />
               </div>
               <span>Back to All Articles</span>
-            </button>
+            </a>
 
             <div className="flex items-center gap-3 text-xs">
               <button
@@ -393,7 +408,7 @@ export const BlogView: React.FC<BlogViewProps> = ({ initialSlug, onNavigate }) =
             </aside>
 
             {/* RIGHT COLUMN: MAIN ARTICLE BODY */}
-            <main className="lg:col-span-6 xl:col-span-6 order-2 lg:order-2 space-y-8 min-w-0">
+            <div className="lg:col-span-6 xl:col-span-6 order-2 lg:order-2 space-y-8 min-w-0">
               
               {/* Direct Rendered Markdown Content */}
               <article className="prose prose-stone max-w-none text-stone-700">
@@ -439,7 +454,7 @@ export const BlogView: React.FC<BlogViewProps> = ({ initialSlug, onNavigate }) =
                     rel="noopener noreferrer"
                     className="shrink-0 px-5 py-3 bg-[#dfb15b] hover:bg-[#ebd085] text-[#24060d] rounded-lg text-xs font-bold uppercase tracking-wider transition-colors shadow-sm text-center"
                   >
-                    WhatsApp +91 9875198837
+                    WhatsApp +91 98751 98837
                   </a>
                 </div>
               </div>
@@ -451,17 +466,29 @@ export const BlogView: React.FC<BlogViewProps> = ({ initialSlug, onNavigate }) =
                     <span className="text-xs uppercase tracking-widest font-bold text-[#4a1122]">
                       READ NEXT IN THIS SERIES
                     </span>
-                    <button
-                      onClick={handleBackToList}
+                    <a
+                      href="/blog"
+                      onClick={(e) => {
+                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                          e.preventDefault();
+                          handleBackToList();
+                        }
+                      }}
                       className="text-xs text-[#4a1122] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                     >
                       <span>All Articles</span>
                       <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
+                    </a>
                   </div>
 
-                  <div
-                    onClick={() => handleSelectArticle(otherPost)}
+                  <a
+                    href={`/blog/${otherPost.slug}`}
+                    onClick={(e) => {
+                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                        e.preventDefault();
+                        handleSelectArticle(otherPost);
+                      }
+                    }}
                     className="group bg-white rounded-xl border border-stone-200/90 p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-5 cursor-pointer hover:border-[#dfb15b] hover:shadow-md transition-all duration-300"
                   >
                     <div className="w-full sm:w-48 aspect-[16/9] rounded-lg overflow-hidden bg-[#24060d] shrink-0">
@@ -489,10 +516,10 @@ export const BlogView: React.FC<BlogViewProps> = ({ initialSlug, onNavigate }) =
                         <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                       </div>
                     </div>
-                  </div>
+                  </a>
                 </div>
               )}
-            </main>
+            </div>
           </div>
         </div>
       </div>
@@ -522,12 +549,18 @@ export const BlogView: React.FC<BlogViewProps> = ({ initialSlug, onNavigate }) =
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <button
-              onClick={() => onNavigate('/fabrics')}
-              className="px-4 py-2 bg-[#4a1122] hover:bg-[#681830] text-[#f7eedf] rounded-lg text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs cursor-pointer"
+            <a
+              href="/fabrics"
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                  e.preventDefault();
+                  onNavigate('/fabrics');
+                }
+              }}
+              className="px-4 py-2 bg-[#4a1122] hover:bg-[#681830] text-[#f7eedf] rounded-lg text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs cursor-pointer inline-block"
             >
               Explore Fabric Catalogues
-            </button>
+            </a>
             <a
               href="https://wa.me/919875198837"
               target="_blank"
@@ -550,60 +583,70 @@ export const BlogView: React.FC<BlogViewProps> = ({ initialSlug, onNavigate }) =
             {posts.map((post) => (
               <article
                 key={post.id}
-                onClick={() => handleSelectArticle(post)}
-                className="group bg-white rounded-2xl overflow-hidden border border-stone-200/90 shadow-xs hover:border-[#dfb15b] hover:shadow-lg transition-all duration-300 cursor-pointer flex flex-col justify-between"
+                className="group bg-white rounded-2xl overflow-hidden border border-stone-200/90 shadow-xs hover:border-[#dfb15b] hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
               >
-                {/* 16:9 Image Area */}
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#24060d]">
-                  <LazyImage
-                    src={post.featuredImageUrl}
-                    alt={post.title}
-                    width={640}
-                    height={360}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                    containerClassName="w-full h-full"
-                  />
-                  <div className="absolute top-4 left-4 z-10 bg-[#4a1122]/90 backdrop-blur-xs text-[#f7eedf] text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-md border border-[#dfb15b]/40 shadow-xs">
-                    {post.categoryName || 'SOURCING GUIDE'}
+                <a
+                  href={`/blog/${post.slug}`}
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                      e.preventDefault();
+                      handleSelectArticle(post);
+                    }
+                  }}
+                  className="flex flex-col flex-1 justify-between cursor-pointer"
+                >
+                  {/* 16:9 Image Area */}
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#24060d]">
+                    <LazyImage
+                      src={post.featuredImageUrl}
+                      alt={post.title}
+                      width={640}
+                      height={360}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                      containerClassName="w-full h-full"
+                    />
+                    <div className="absolute top-4 left-4 z-10 bg-[#4a1122]/90 backdrop-blur-xs text-[#f7eedf] text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-md border border-[#dfb15b]/40 shadow-xs">
+                      {post.categoryName || 'SOURCING GUIDE'}
+                    </div>
                   </div>
-                </div>
 
-                {/* Content Container */}
-                <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between space-y-6">
-                  <div className="space-y-3">
-                    {/* Unboxed Metadata */}
-                    <div className="flex items-center gap-2.5 text-xs text-stone-500 uppercase tracking-wider font-semibold">
-                      <span>{post.author || 'SRI FABRIC'}</span>
-                      <span aria-hidden="true" className="text-stone-300">·</span>
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-[#dfb15b]" />
-                        <span>{new Date(post.publishDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
-                      </span>
-                      <span aria-hidden="true" className="text-stone-300">·</span>
-                      <span>7 MIN READ</span>
+                  {/* Content Container */}
+                  <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between space-y-6">
+                    <div className="space-y-3">
+                      {/* Unboxed Metadata */}
+                      <div className="flex items-center gap-2.5 text-xs text-stone-500 uppercase tracking-wider font-semibold">
+                        <span>{post.author || 'SRI FABRIC'}</span>
+                        <span aria-hidden="true" className="text-stone-300">·</span>
+                        <span className="flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5 text-[#dfb15b]" />
+                          <span>{new Date(post.publishDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+                        </span>
+                        <span aria-hidden="true" className="text-stone-300">·</span>
+                        <span>7 MIN READ</span>
+                      </div>
+
+                      <h2 className="font-serif font-bold text-xl sm:text-2xl lg:text-3xl text-[#4a1122] group-hover:text-[#781934] transition-colors leading-snug">
+                        {post.title}
+                      </h2>
+
+                      <p className="text-stone-600 text-sm sm:text-base line-clamp-3 leading-relaxed">
+                        {post.excerpt}
+                      </p>
                     </div>
 
-                    <h2 className="font-serif font-bold text-xl sm:text-2xl lg:text-3xl text-[#4a1122] group-hover:text-[#781934] transition-colors leading-snug">
-                      {post.title}
-                    </h2>
+                    {/* Card Bottom Actions */}
+                    <div className="pt-4 border-t border-stone-100 flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#4a1122] group-hover:text-[#781934]">
+                        <span>Read Complete Guide</span>
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform" />
+                      </span>
 
-                    <p className="text-stone-600 text-sm sm:text-base line-clamp-3 leading-relaxed">
-                      {post.excerpt}
-                    </p>
+                      <span className="text-xs text-stone-400 group-hover:text-stone-600 transition-colors">
+                        Surat Wholesale Guide
+                      </span>
+                    </div>
                   </div>
-
-                  {/* Card Bottom Actions */}
-                  <div className="pt-4 border-t border-stone-100 flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#4a1122] group-hover:text-[#781934]">
-                      <span>Read Complete Guide</span>
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform" />
-                    </span>
-
-                    <span className="text-xs text-stone-400 group-hover:text-stone-600 transition-colors">
-                      Surat Wholesale Guide
-                    </span>
-                  </div>
-                </div>
+                </a>
               </article>
             ))}
           </div>
@@ -630,14 +673,20 @@ export const BlogView: React.FC<BlogViewProps> = ({ initialSlug, onNavigate }) =
               rel="noopener noreferrer"
               className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold uppercase tracking-wider transition-colors shadow-xs"
             >
-              WhatsApp: +91 9875198837
+              WhatsApp: +91 98751 98837
             </a>
-            <button
-              onClick={() => onNavigate('/enquiry')}
-              className="px-5 py-2.5 bg-[#4a1122] hover:bg-[#681830] text-[#f7eedf] rounded-lg text-xs font-bold uppercase tracking-wider transition-colors shadow-xs cursor-pointer"
+            <a
+              href="/contact"
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                  e.preventDefault();
+                  onNavigate('/contact');
+                }
+              }}
+              className="px-5 py-2.5 bg-[#4a1122] hover:bg-[#681830] text-[#f7eedf] rounded-lg text-xs font-bold uppercase tracking-wider transition-colors shadow-xs cursor-pointer inline-block"
             >
               Submit Sourcing Request
-            </button>
+            </a>
           </div>
         </div>
       </div>

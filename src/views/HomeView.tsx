@@ -267,6 +267,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
     rating: 5,
   };
 
+  const handleSpaNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+      e.preventDefault();
+      onNavigate(path);
+    }
+  };
+
+  const handleSpaFabric = (e: React.MouseEvent<HTMLAnchorElement>, slug: string) => {
+    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+      e.preventDefault();
+      onViewFabric(slug);
+    }
+  };
+
   return (
     <div className="space-y-0">
       <h1 className="sr-only">SRI FABRIC – Wholesale Fabrics &amp; Sarees Supplier in Surat</h1>
@@ -396,13 +410,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </h2>
               </div>
 
-              <button
-                onClick={() => onNavigate('/fabrics')}
+              <a
+                href="/fabrics"
+                onClick={(e) => handleSpaNav(e, '/fabrics')}
                 className="text-xs font-semibold uppercase tracking-wider text-[#4a1122] hover:text-[#781934] transition-colors flex items-center gap-1"
               >
                 <span>VIEW ALL FABRICS</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              </a>
             </div>
 
             {/* Cards Grid - 3:4 Portrait Cards Grid matching Exclusive Mill styling */}
@@ -436,13 +451,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </h2>
             </div>
 
-            <button
-              onClick={() => onNavigate('/sarees')}
+            <a
+              href="/sarees"
+              onClick={(e) => handleSpaNav(e, '/sarees')}
               className="self-start sm:self-auto px-4 py-2 sm:px-5 sm:py-2.5 bg-[#dfb15b] hover:bg-[#ebd08f] text-[#24060d] text-xs font-bold uppercase tracking-wider rounded transition-colors flex items-center gap-1.5 shadow shrink-0"
             >
               <span>EXPLORE ALL SAREES</span>
               <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            </a>
           </div>
 
           {/* 9:16 Editorial Minimal Product Cards Grid - 6 Cards for Perfect Fit on Phone (2x3) & Desktop (1x6) */}
@@ -457,20 +473,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
               : randomPremiumFabrics.map((fabric) => (
                   <article
                     key={fabric.id}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`View ${fabric.name}`}
-                    onClick={() => onViewFabric(fabric.slug)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onViewFabric(fabric.slug);
-                      }
-                    }}
-                    className="group relative cursor-pointer overflow-hidden rounded-lg bg-[#20050c] border border-[#dfb15b]/25 hover:border-[#dfb15b] transition-colors duration-300 shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dfb15b]"
+                    className="group relative overflow-hidden rounded-lg bg-[#20050c] border border-[#dfb15b]/25 hover:border-[#dfb15b] transition-colors duration-300 shadow-xl"
                   >
-                    {/* 9:16 Portrait Card */}
-                    <div className="relative aspect-[9/16] w-full overflow-hidden bg-black/40">
+                    <a
+                      href={`/fabrics/${fabric.slug}`}
+                      aria-label={`View ${fabric.name}`}
+                      onClick={(e) => handleSpaFabric(e, fabric.slug)}
+                      className="block relative aspect-[9/16] w-full overflow-hidden bg-black/40 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dfb15b]"
+                    >
                       <LazyImage
                         src={fabric.primaryImageUrl}
                         alt={fabric.name}
@@ -491,7 +501,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           {fabric.name}
                         </h3>
                       </div>
-                    </div>
+                    </a>
                   </article>
                 ))}
           </div>
@@ -584,13 +594,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
 
             <div className="pt-2">
-              <button
-                onClick={() => onNavigate('/about')}
-                className="px-6 py-3 bg-[#4a1122] hover:bg-[#63182f] text-[#f7eedf] text-xs font-semibold uppercase tracking-wider rounded shadow transition-colors flex items-center gap-2"
+              <a
+                href="/about"
+                onClick={(e) => handleSpaNav(e, '/about')}
+                className="inline-flex px-6 py-3 bg-[#4a1122] hover:bg-[#63182f] text-[#f7eedf] text-xs font-semibold uppercase tracking-wider rounded shadow transition-colors items-center gap-2"
               >
                 <span>KNOW MORE</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#dfb15b]" />
-              </button>
+              </a>
             </div>
           </div>
         </div>
@@ -613,13 +624,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </h2>
               </div>
 
-              <button
-                onClick={() => onNavigate('/sarees')}
+              <a
+                href="/sarees"
+                onClick={(e) => handleSpaNav(e, '/sarees')}
                 className="text-xs font-semibold uppercase tracking-wider text-[#4a1122] hover:text-[#781934] transition-colors flex items-center gap-1"
               >
                 <span>VIEW ALL SAREES</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              </a>
             </div>
 
             {/* Cards Grid - 3:4 Portrait Cards Grid */}
@@ -662,13 +674,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </h2>
               </div>
 
-              <button
-                onClick={() => onNavigate('/top-dupatta')}
+              <a
+                href="/top-dupatta"
+                onClick={(e) => handleSpaNav(e, '/top-dupatta')}
                 className="text-xs font-semibold uppercase tracking-wider text-[#4a1122] hover:text-[#781934] transition-colors flex items-center gap-1"
               >
                 <span>VIEW ALL TOP + DUPATTA</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              </a>
             </div>
 
             {/* Cards Grid - 3:4 Portrait Cards Grid */}
@@ -773,67 +786,65 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </h2>
             </div>
 
-            <button
-              onClick={() => onNavigate('/blog')}
+            <a
+              href="/blog"
+              onClick={(e) => handleSpaNav(e, '/blog')}
               className="text-xs font-semibold uppercase tracking-wider text-[#4a1122] hover:text-[#781934] transition-colors flex items-center gap-1"
             >
               <span>VIEW ALL ARTICLES</span>
               <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            </a>
           </div>
 
           <div className={`grid grid-cols-1 ${blogPosts.length <= 2 ? 'md:grid-cols-2 gap-8' : 'sm:grid-cols-2 lg:grid-cols-4 gap-6'} w-full`}>
             {blogPosts.map((post) => (
               <article
                 key={post.id}
-                role="button"
-                tabIndex={0}
-                aria-label={`Read article: ${post.title}`}
-                onClick={() => onNavigate(`/blog/${post.slug}`)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onNavigate(`/blog/${post.slug}`);
-                  }
-                }}
-                className="group bg-[#faf7f2] rounded-2xl overflow-hidden border border-stone-200/90 hover:border-[#dfb15b] shadow-xs hover:shadow-lg transition-colors duration-300 cursor-pointer flex flex-col justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a1122]"
+                className="group bg-[#faf7f2] rounded-2xl overflow-hidden border border-stone-200/90 hover:border-[#dfb15b] shadow-xs hover:shadow-lg transition-colors duration-300 flex flex-col justify-between"
               >
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#24060d]">
-                  <LazyImage
-                    src={post.featuredImageUrl}
-                    alt={post.title}
-                    width={480}
-                    height={270}
-                    sizes="(max-width: 768px) 100vw, 480px"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                    containerClassName="w-full h-full"
-                  />
-                  <div className="absolute top-3.5 left-3.5 z-10 bg-[#4a1122]/90 backdrop-blur-xs text-[#f7eedf] text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-md border border-[#dfb15b]/40 shadow-xs">
-                    {post.categoryName || 'FABRICS'}
+                <a
+                  href={`/blog/${post.slug}`}
+                  aria-label={`Read article: ${post.title}`}
+                  onClick={(e) => handleSpaNav(e, `/blog/${post.slug}`)}
+                  className="flex flex-col flex-1 justify-between cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a1122] rounded-2xl"
+                >
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#24060d]">
+                    <LazyImage
+                      src={post.featuredImageUrl}
+                      alt={post.title}
+                      width={480}
+                      height={270}
+                      sizes="(max-width: 768px) 100vw, 480px"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                      containerClassName="w-full h-full"
+                    />
+                    <div className="absolute top-3.5 left-3.5 z-10 bg-[#4a1122]/90 backdrop-blur-xs text-[#f7eedf] text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-md border border-[#dfb15b]/40 shadow-xs">
+                      {post.categoryName || 'FABRICS'}
+                    </div>
                   </div>
-                </div>
 
-                <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-xs text-stone-600 font-semibold uppercase tracking-wider">
-                      <span>{post.author || 'SRI FABRIC'}</span>
-                      <span aria-hidden="true" className="text-stone-400">·</span>
-                      <span>7 MIN READ</span>
+                  <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2 text-xs text-stone-600 font-semibold uppercase tracking-wider">
+                        <span>{post.author || 'SRI FABRIC'}</span>
+                        <span aria-hidden="true" className="text-stone-400">·</span>
+                        <span>7 MIN READ</span>
+                      </div>
+
+                      <h3 className="font-serif font-bold text-lg sm:text-xl text-[#4a1122] group-hover:text-[#781934] transition-colors line-clamp-2 leading-snug">
+                        {post.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-stone-600 line-clamp-2 leading-relaxed">
+                        {post.excerpt}
+                      </p>
                     </div>
 
-                    <h3 className="font-serif font-bold text-lg sm:text-xl text-[#4a1122] group-hover:text-[#781934] transition-colors line-clamp-2 leading-snug">
-                      {post.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-stone-600 line-clamp-2 leading-relaxed">
-                      {post.excerpt}
-                    </p>
+                    <div className="pt-3 border-t border-stone-200/80 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#4a1122]">
+                      <span className="group-hover:text-[#781934] transition-colors">Read Full Guide</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    </div>
                   </div>
-
-                  <div className="pt-3 border-t border-stone-200/80 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#4a1122]">
-                    <span className="group-hover:text-[#781934] transition-colors">Read Full Guide</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </div>
+                </a>
               </article>
             ))}
           </div>
@@ -913,46 +924,47 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <span className="text-[#4a1122] text-xs font-bold uppercase tracking-[0.2em]">Strategic B2B Sourcing Hubs</span>
                 <h3 className="font-serif text-2xl font-bold text-[#4a1122]">Explore Regional Wholesale Textile Supply</h3>
               </div>
-              <button
-                onClick={() => onNavigate('/contact')}
-                className="self-start sm:self-auto px-5 py-2.5 bg-[#4a1122] text-[#f7eedf] text-xs font-bold uppercase tracking-wider rounded-lg hover:bg-[#781934] transition-colors shrink-0"
+              <a
+                href="/contact"
+                onClick={(e) => handleSpaNav(e, '/contact')}
+                className="self-start sm:self-auto px-5 py-2.5 bg-[#4a1122] text-[#f7eedf] text-xs font-bold uppercase tracking-wider rounded-lg hover:bg-[#781934] transition-colors shrink-0 inline-block"
               >
                 Request Swatches & Price List
-              </button>
+              </a>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => onNavigate('/fabric-wholesale-surat')}
-                className="p-3 text-left bg-[#FAF7F2] rounded-xl hover:bg-[#4a1122] hover:text-[#f7eedf] transition-colors group border border-stone-200 cursor-pointer"
+              <a
+                href="/locations/surat"
+                onClick={(e) => handleSpaNav(e, '/locations/surat')}
+                className="block p-3 text-left bg-[#FAF7F2] rounded-xl hover:bg-[#4a1122] hover:text-[#f7eedf] transition-colors group border border-stone-200 cursor-pointer"
               >
                 <div className="text-xs font-bold text-[#4a1122] group-hover:text-white">Surat Head Mill</div>
                 <div className="text-[11px] text-stone-600 group-hover:text-stone-200">Ring Road Market Hub</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('/wholesale-fabric-mumbai')}
-                className="p-3 text-left bg-[#FAF7F2] rounded-xl hover:bg-[#4a1122] hover:text-[#f7eedf] transition-colors group border border-stone-200 cursor-pointer"
+              </a>
+              <a
+                href="/locations/mumbai"
+                onClick={(e) => handleSpaNav(e, '/locations/mumbai')}
+                className="block p-3 text-left bg-[#FAF7F2] rounded-xl hover:bg-[#4a1122] hover:text-[#f7eedf] transition-colors group border border-stone-200 cursor-pointer"
               >
                 <div className="text-xs font-bold text-[#4a1122] group-hover:text-white">Mumbai Couture</div>
                 <div className="text-[11px] text-stone-600 group-hover:text-stone-200">24-Hr Express Dispatch</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('/b2b-textile-delhi')}
-                className="p-3 text-left bg-[#FAF7F2] rounded-xl hover:bg-[#4a1122] hover:text-[#f7eedf] transition-colors group border border-stone-200 cursor-pointer"
+              </a>
+              <a
+                href="/locations/delhi"
+                onClick={(e) => handleSpaNav(e, '/locations/delhi')}
+                className="block p-3 text-left bg-[#FAF7F2] rounded-xl hover:bg-[#4a1122] hover:text-[#f7eedf] transition-colors group border border-stone-200 cursor-pointer"
               >
                 <div className="text-xs font-bold text-[#4a1122] group-hover:text-white">Delhi NCR Boutiques</div>
                 <div className="text-[11px] text-stone-600 group-hover:text-stone-200">Chandni Chowk & Okhla</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('/wholesale-fabric-jaipur')}
-                className="p-3 text-left bg-[#FAF7F2] rounded-xl hover:bg-[#4a1122] hover:text-[#f7eedf] transition-colors group border border-stone-200 cursor-pointer"
+              </a>
+              <a
+                href="/locations/jaipur"
+                onClick={(e) => handleSpaNav(e, '/locations/jaipur')}
+                className="block p-3 text-left bg-[#FAF7F2] rounded-xl hover:bg-[#4a1122] hover:text-[#f7eedf] transition-colors group border border-stone-200 cursor-pointer"
               >
                 <div className="text-xs font-bold text-[#4a1122] group-hover:text-white">Jaipur Ethnic Wear</div>
                 <div className="text-[11px] text-stone-600 group-hover:text-stone-200">Block & Festive Bases</div>
-              </button>
+              </a>
             </div>
           </div>
 
@@ -1074,13 +1086,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
               Our textile technical advisory team is here to help you source or develop the perfect fabric.
             </p>
             <div className="pt-1">
-              <button
-                onClick={() => onNavigate('/contact')}
-                className="px-6 py-2.5 bg-[#dfb15b] hover:bg-[#ebd08f] text-[#24060d] text-xs font-bold uppercase tracking-wider rounded transition-colors flex items-center gap-1.5"
+              <a
+                href="/contact"
+                onClick={(e) => handleSpaNav(e, '/contact')}
+                className="inline-flex px-6 py-2.5 bg-[#dfb15b] hover:bg-[#ebd08f] text-[#24060d] text-xs font-bold uppercase tracking-wider rounded transition-colors items-center gap-1.5"
               >
                 <span>CONTACT US</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              </a>
             </div>
           </div>
 

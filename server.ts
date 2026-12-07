@@ -6,7 +6,8 @@ import { fileURLToPath } from 'url';
 import { apiRouter } from './src/server/api.ts';
 import { generateRobotsTxt, generateSitemapXml } from './src/server/sitemapGenerator.ts';
 import { generateAiCatalogJson, generateLlmsTxt } from './src/server/agenticGenerator.ts';
-import { injectRouteSeoHtml } from './src/server/seoHtmlInjector.ts';
+import { injectRouteSeoHtmlAsync } from './src/server/seoHtmlInjector.ts';
+import { LOCATION_REDIRECT_MAP, ROUTE_ALIASES } from './src/config/seoPages.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -176,8 +177,22 @@ function getIndexHtmlTemplate(): string {
   return cachedIndexHtml;
 }
 
-// Multi-page SEO HTML Delivery for every public route (HOME, SAREE, FABRIC, TOP + DUPATTA, MANUFACTURING, ABOUT US, CONTACT, etc.)
-app.get('*', (req, res) => {
+// Multi-page SEO HTML Delivery + 301 Canonical Alias Consolidation for every public route
+const CANONICAL_301_REDIRECTS: Record<string, string> = {
+  ...ROUTE_ALIASES,
+  ...LOCATION_REDIRECT_MAP,
+  '/global-reach': '/about',
+};
+
+app.get('*', async (req, res) => {
+  const cleanPath = (req.path || '/').replace(/\/+$/, '') || '/';
+  const redirectTarget = CANONICAL_301_REDIRECTS[cleanPath];
+  if (redirectTarget && redirectTarget !== cleanPath) {
+    const queryIdx = (req.originalUrl || '').indexOf('?');
+    const queryStr = queryIdx >= 0 ? req.originalUrl.slice(queryIdx) : '';
+    return res.redirect(301, `${redirectTarget}${queryStr}`);
+  }
+
   res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   try {
@@ -189,7 +204,7 @@ app.get('*', (req, res) => {
       host.includes('0.0.0.0') ||
       host.includes('run.app');
     const origin = isLocal && host ? `${proto}://${host}` : 'https://www.srifabric.com';
-    const html = injectRouteSeoHtml(getIndexHtmlTemplate(), req.path, origin);
+    const html = await injectRouteSeoHtmlAsync(getIndexHtmlTemplate(), req.path, origin);
     res.send(html);
   } catch {
     res.sendFile(distIndexPath);

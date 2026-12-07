@@ -94,7 +94,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     setMetaTag('meta[name="twitter:image"]', 'content', resolvedImage);
     setMetaTag('meta[name="twitter:image:alt"]', 'content', ogImageAlt || title);
 
-    // 6. Canonical Link Tag
+    // 6. Canonical Link Tag + Regional hreflang Signals
     let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonicalLink) {
       canonicalLink = document.createElement('link');
@@ -102,6 +102,21 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       document.head.appendChild(canonicalLink);
     }
     canonicalLink.setAttribute('href', resolvedCanonical);
+
+    const setHreflang = (lang: string, href: string) => {
+      let el = document.querySelector(
+        `link[rel="alternate"][hreflang="${lang}"]`
+      ) as HTMLLinkElement | null;
+      if (!el) {
+        el = document.createElement('link');
+        el.setAttribute('rel', 'alternate');
+        el.setAttribute('hreflang', lang);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('href', href);
+    };
+    setHreflang('en-IN', resolvedCanonical);
+    setHreflang('x-default', resolvedCanonical);
 
     // 7. Route-specific Schema.org JSON-LD (replaces server-injected tag cleanly without duplicates)
     const legacyDynamic = document.getElementById('dynamic-page-jsonld');

@@ -125,27 +125,52 @@ export const FabricDetailView: React.FC<FabricDetailViewProps> = ({
   const whatsappText = `Hello! I would like to enquire about ${fabric.name} (${categoryName}) on SRI FABRIC: ${productUrl}. Please share wholesale pricing, availability, and bulk order details.`;
   const whatsappHref = `https://wa.me/919875198837?text=${encodeURIComponent(whatsappText)}`;
 
+  const resolveAbsoluteImg = (imgUrl?: string) => {
+    if (!imgUrl) return 'https://www.srifabric.com/slides/hero-fabrics-home.jpg';
+    if (imgUrl.startsWith('http://') || imgUrl.startsWith('https://')) return imgUrl;
+    return `https://www.srifabric.com${imgUrl.startsWith('/') ? imgUrl : `/${imgUrl}`}`;
+  };
+
+  const productImages = Array.from(
+    new Set(
+      [
+        fabric.primaryImageUrl,
+        ...(Array.isArray(fabric.images)
+          ? fabric.images.map((i: any) => (typeof i === 'string' ? i : i?.imageUrl))
+          : []),
+      ]
+        .filter(Boolean)
+        .map((u) => resolveAbsoluteImg(u))
+    )
+  ).slice(0, 6);
+
   const productJsonLd = [
     {
       '@context': 'https://schema.org',
       '@type': 'Product',
       name: fabric.name,
-      image: fabric.primaryImageUrl ? [`https://www.srifabric.com${fabric.primaryImageUrl}`] : undefined,
-      description: fabric.description || `Wholesale ${fabric.name} (${categoryName}) direct from Surat looms. Sourcing partner to retailers and fashion labels worldwide.`,
+      image: productImages.length > 0 ? productImages : ['https://www.srifabric.com/slides/hero-fabrics-home.jpg'],
+      description:
+        fabric.description ||
+        `Wholesale ${fabric.name} (${categoryName}) direct from Surat looms. Sourcing partner to retailers and fashion labels worldwide.`,
       sku: designId,
+      category: categoryName,
+      ...(fabric.composition ? { material: fabric.composition } : {}),
       brand: {
         '@type': 'Brand',
         name: 'SRI FABRIC',
       },
+      url: `https://www.srifabric.com/fabrics/${slug}`,
       offers: {
         '@type': 'Offer',
         priceCurrency: 'INR',
-        price: (fabric as any).price || '0.00',
-        priceValidUntil: '2028-12-31',
         availability: 'https://schema.org/InStock',
         url: `https://www.srifabric.com/fabrics/${slug}`,
+        businessFunction: 'http://purl.org/goodrelations/v1#Sell',
+        eligibleCustomerType: 'http://purl.org/goodrelations/v1#Business',
         seller: {
           '@type': 'Organization',
+          '@id': 'https://www.srifabric.com/#organization',
           name: 'SRI FABRIC',
         },
       },
@@ -179,11 +204,12 @@ export const FabricDetailView: React.FC<FabricDetailViewProps> = ({
   return (
     <div className="bg-white min-h-[calc(100vh-120px)] pt-3 sm:pt-4 lg:pt-5 pb-12 sm:pb-16">
       <SEOHead
-        title={`${fabric.name} | Wholesale Fabric & Saree Mill Surat`}
-        description={`Wholesale ${fabric.name} (${categoryName}) direct from SRI FABRIC Surat. Premium quality, ready stock & custom bulk orders. Inquire at +91 9875198837.`}
+        title={`${fabric.name} | Wholesale Surat – SRI FABRIC`}
+        description={`Wholesale ${fabric.name} (${categoryName}) direct from SRI FABRIC Surat. Ready-stock & made-to-order B2B bulk sourcing. Call +91 98751 98837.`}
         keywords={`${fabric.name}, ${fabric.name} wholesale, ${categoryName} wholesale Surat, ${fabric.fabricType || ''} fabric Surat, ${fabric.composition || ''} textile mill, buy ${fabric.name} bulk India`}
         canonicalPath={`/fabrics/${fabric.slug}`}
         ogImage={fabric.primaryImageUrl || '/slides/hero-fabrics-home.jpg'}
+        ogImageAlt={`${fabric.name} — SRI FABRIC Surat`}
         ogType="product"
         jsonLd={productJsonLd}
       />

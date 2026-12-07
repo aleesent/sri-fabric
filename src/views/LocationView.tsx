@@ -42,16 +42,17 @@ export const LocationView: React.FC<LocationViewProps> = ({
   const origin = isLocal ? window.location.origin : 'https://www.srifabric.com';
   const canonicalUrl = `${origin}/locations/${location.slug}`;
 
-  // Build JSON-LD structured data: LocalBusiness + BreadcrumbList + FAQPage
+  // Build JSON-LD structured data: WholesaleStore + BreadcrumbList + FAQPage
   const jsonLdData = [
     {
       '@context': 'https://schema.org',
-      '@type': 'LocalBusiness',
+      '@type': 'WholesaleStore',
       name: `SRI FABRIC – ${location.name} B2B Wholesale Hub`,
       alternateName: 'Sri Fabric Textile Wholesale Surat',
       description: location.metaDescription,
       url: canonicalUrl,
       telephone: '+91-98751-98837',
+      email: 'info@srifabrics.com',
       priceRange: '₹₹',
       image: `${origin}/slides/hero-fabrics-home.jpg`,
       address: {
@@ -86,7 +87,7 @@ export const LocationView: React.FC<LocationViewProps> = ({
           '@type': 'OpeningHoursSpecification',
           dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
           opens: '09:30',
-          closes: '20:30',
+          closes: '19:30',
         },
       ],
     },

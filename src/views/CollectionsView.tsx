@@ -2,16 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { Collection, Fabric } from '../types/index.ts';
 import { FabricCard } from '../components/FabricCard.tsx';
 import { LazyImage } from '../components/LazyImage.tsx';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { SEOHead } from '../components/SEOHead.tsx';
+import { PAGE_SEO_CONFIG, createBreadcrumb } from '../config/seoPages.ts';
 
 interface CollectionsViewProps {
+  initialSlug?: string;
   onViewFabric: (slug: string) => void;
   onRequestEnquiry: (fabricName?: string) => void;
+  onNavigate?: (path: string) => void;
 }
 
 export const CollectionsView: React.FC<CollectionsViewProps> = ({
+  initialSlug,
   onViewFabric,
   onRequestEnquiry,
+  onNavigate,
 }) => {
   const [collections, setCollections] = useState<Collection[]>([]);
   const [selectedCol, setSelectedCol] = useState<Collection | null>(null);
@@ -24,12 +29,25 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({
       .then((data) => {
         if (Array.isArray(data)) {
           setCollections(data);
-          if (data.length) setSelectedCol(data[0]);
+          if (initialSlug) {
+            const matched = data.find((c: Collection) => c.slug === initialSlug);
+            setSelectedCol(matched || data[0] || null);
+          } else if (data.length) {
+            setSelectedCol(data[0]);
+          }
         }
       })
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (!collections.length) return;
+    if (initialSlug) {
+      const matched = collections.find((c) => c.slug === initialSlug);
+      if (matched) setSelectedCol(matched);
+    }
+  }, [initialSlug, collections]);
 
   useEffect(() => {
     if (!selectedCol) return;
@@ -41,8 +59,54 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({
       .catch((err) => console.error(err));
   }, [selectedCol]);
 
+  const activeCollectionPath = initialSlug ? `/collections/${initialSlug}` : '/collections';
+  const staticSeoConfig = PAGE_SEO_CONFIG[activeCollectionPath];
+
+  const dynamicSeoConfig =
+    staticSeoConfig ||
+    (initialSlug && selectedCol
+      ? {
+          title: `${selectedCol.name} Wholesale Collection Surat | SRI FABRIC`,
+          description: (
+            selectedCol.description ||
+            `Explore wholesale ${selectedCol.name} fabrics and ethnic wear collections direct from SRI FABRIC, Surat.`
+          ).substring(0, 158),
+          keywords: `${selectedCol.name}, ${selectedCol.name} wholesale Surat, B2B ${selectedCol.name} fabrics, SRI FABRIC collections`,
+          canonicalPath: `/collections/${selectedCol.slug}`,
+          ogImage: selectedCol.imageUrl || '/assets/home-collections-banner.jpg',
+          ogImageAlt: `${selectedCol.name} wholesale textile collection by SRI FABRIC Surat`,
+          jsonLd: [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'CollectionPage',
+              name: `${selectedCol.name} Collection — SRI FABRIC Surat`,
+              url: `https://www.srifabric.com/collections/${selectedCol.slug}`,
+              description:
+                selectedCol.description ||
+                `Curated wholesale ${selectedCol.name} textiles supplied by SRI FABRIC, Surat.`,
+            },
+            createBreadcrumb([
+              { name: 'Home', path: '/' },
+              { name: 'Collections', path: '/collections' },
+              { name: selectedCol.name, path: `/collections/${selectedCol.slug}` },
+            ]),
+          ],
+        }
+      : PAGE_SEO_CONFIG['/collections']);
+
+  const handleSelectCollection = (e: React.MouseEvent<HTMLAnchorElement>, col: Collection) => {
+    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+      e.preventDefault();
+      setSelectedCol(col);
+      if (onNavigate) {
+        onNavigate(`/collections/${col.slug}`);
+      }
+    }
+  };
+
   return (
     <div className="bg-[#faf7f2] min-h-screen py-10 px-4 sm:px-8 space-y-12">
+      <SEOHead {...dynamicSeoConfig} />
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Banner */}
         <div className="border-b border-stone-300 pb-6">
@@ -50,7 +114,7 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({
             CURATED TEXTILE ANTHOLOGIES
           </span>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-stone-900 mt-1">
-            Fabric Collections
+            {initialSlug && selectedCol ? selectedCol.name : 'Fabric Collections'}
           </h1>
           <p className="text-xs sm:text-sm text-stone-600 mt-1 max-w-2xl leading-relaxed">
             Our signature capsules harmonize traditional heritage weave disciplines with modern silhouettes for fashion houses, couture ateliers, and international runway labels.
@@ -58,24 +122,26 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({
         </div>
 
         {/* Collection Selector Tabs */}
-        <div className="flex items-center gap-3 overflow-x-auto pb-2">
+        <nav aria-label="Fabric collections" className="flex items-center gap-3 overflow-x-auto pb-2">
           {collections.map((col) => {
             const isSelected = selectedCol?.id === col.id;
             return (
-              <button
+              <a
                 key={col.id}
-                onClick={() => setSelectedCol(col)}
-                className={`px-5 py-3 rounded-lg text-xs font-serif font-bold tracking-wider uppercase transition-all shrink-0 cursor-pointer ${
+                href={`/collections/${col.slug}`}
+                onClick={(e) => handleSelectCollection(e, col)}
+                aria-current={isSelected ? 'page' : undefined}
+                className={`px-5 py-3 rounded-lg text-xs font-serif font-bold tracking-wider uppercase transition-all shrink-0 cursor-pointer inline-block ${
                   isSelected
                     ? 'bg-[#4a1122] text-[#f7eedf] shadow-md border-b-2 border-[#dfb15b]'
                     : 'bg-white text-stone-700 hover:bg-stone-100 border border-stone-200'
                 }`}
               >
                 {col.name}
-              </button>
+              </a>
             );
           })}
-        </div>
+        </nav>
 
         {/* Featured Collection Highlight Hero */}
         {selectedCol && (

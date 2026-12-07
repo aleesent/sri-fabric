@@ -7,6 +7,13 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+      e.preventDefault();
+      onNavigate(path);
+    }
+  };
+
   return (
     <footer className="bg-[#0c0305] text-[#b8a99c] pt-16 sm:pt-20 pb-10 border-t border-[#dfb15b]/20">
       <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
@@ -14,13 +21,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-14 border-b border-white/5">
           {/* Column 1: Brand & Heritage (5 cols on lg) */}
           <div className="lg:col-span-5 space-y-6">
-            <button
-              onClick={() => onNavigate('/')}
-              className="text-left focus:outline-none transition-opacity hover:opacity-90"
+            <a
+              href="/"
+              onClick={(e) => handleLinkClick(e, '/')}
+              className="inline-block text-left focus:outline-none transition-opacity hover:opacity-90"
               aria-label="SRI Fabrics Home"
             >
               <Logo variant="gold" size="md" showTagline={true} />
-            </button>
+            </a>
 
             <p className="text-xs sm:text-[13px] leading-relaxed text-stone-400 max-w-md font-light">
               Pioneers in high-speed rapier and Jacquard weaves. We craft luxury sarees,
@@ -308,13 +316,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </div>
 
             <div className="pt-2">
-              <button
-                onClick={() => onNavigate('/contact')}
+              <a
+                href="/contact"
+                onClick={(e) => handleLinkClick(e, '/contact')}
                 className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#dfb15b] hover:text-[#ebd08f] uppercase tracking-wider transition-colors"
               >
                 <span>Request Mill Visit</span>
                 <ArrowUpRight className="w-3 h-3" />
-              </button>
+              </a>
             </div>
           </div>
         </div>
@@ -331,69 +340,77 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 text-[11px]">
-            <button
-              onClick={() => onNavigate('/fabric-wholesale-surat')}
-              className="p-2.5 bg-white/[0.03] hover:bg-[#dfb15b]/10 hover:text-[#dfb15b] border border-white/5 hover:border-[#dfb15b]/40 rounded-lg text-left transition-all group"
+            <a
+              href="/locations/surat"
+              onClick={(e) => handleLinkClick(e, '/locations/surat')}
+              className="block p-2.5 bg-white/[0.03] hover:bg-[#dfb15b]/10 hover:text-[#dfb15b] border border-white/5 hover:border-[#dfb15b]/40 rounded-lg text-left transition-all group"
             >
               <div className="font-semibold text-stone-200 group-hover:text-[#dfb15b]">Surat Mill</div>
               <div className="text-[10px] text-stone-400">Ring Road Hub</div>
-            </button>
+            </a>
 
-            <button
-              onClick={() => onNavigate('/textile-wholesale-gujarat')}
-              className="p-2.5 bg-white/[0.03] hover:bg-[#dfb15b]/10 hover:text-[#dfb15b] border border-white/5 hover:border-[#dfb15b]/40 rounded-lg text-left transition-all group"
+            <a
+              href="/locations/gujarat"
+              onClick={(e) => handleLinkClick(e, '/locations/gujarat')}
+              className="block p-2.5 bg-white/[0.03] hover:bg-[#dfb15b]/10 hover:text-[#dfb15b] border border-white/5 hover:border-[#dfb15b]/40 rounded-lg text-left transition-all group"
             >
               <div className="font-semibold text-stone-200 group-hover:text-[#dfb15b]">Gujarat State</div>
               <div className="text-[10px] text-stone-400">Wholesale Network</div>
-            </button>
+            </a>
 
-            <button
-              onClick={() => onNavigate('/wholesale-fabric-mumbai')}
-              className="p-2.5 bg-white/[0.03] hover:bg-[#dfb15b]/10 hover:text-[#dfb15b] border border-white/5 hover:border-[#dfb15b]/40 rounded-lg text-left transition-all group"
+            <a
+              href="/locations/mumbai"
+              onClick={(e) => handleLinkClick(e, '/locations/mumbai')}
+              className="block p-2.5 bg-white/[0.03] hover:bg-[#dfb15b]/10 hover:text-[#dfb15b] border border-white/5 hover:border-[#dfb15b]/40 rounded-lg text-left transition-all group"
             >
               <div className="font-semibold text-stone-200 group-hover:text-[#dfb15b]">Mumbai</div>
               <div className="text-[10px] text-stone-400">Couture & Wholesale</div>
-            </button>
+            </a>
 
-            <button
-              onClick={() => onNavigate('/b2b-textile-delhi')}
-              className="p-2.5 bg-white/[0.03] hover:bg-[#dfb15b]/10 hover:text-[#dfb15b] border border-white/5 hover:border-[#dfb15b]/40 rounded-lg text-left transition-all group"
+            <a
+              href="/locations/delhi"
+              onClick={(e) => handleLinkClick(e, '/locations/delhi')}
+              className="block p-2.5 bg-white/[0.03] hover:bg-[#dfb15b]/10 hover:text-[#dfb15b] border border-white/5 hover:border-[#dfb15b]/40 rounded-lg text-left transition-all group"
             >
               <div className="font-semibold text-stone-200 group-hover:text-[#dfb15b]">Delhi NCR</div>
               <div className="text-[10px] text-stone-400">Fashion Boutiques</div>
-            </button>
+            </a>
 
-            <button
-              onClick={() => onNavigate('/b2b-fabric-ahmedabad')}
-              className="p-2.5 bg-white/[0.03] hover:bg-[#dfb15b]/10 hover:text-[#dfb15b] border border-white/5 hover:border-[#dfb15b]/40 rounded-lg text-left transition-all group"
+            <a
+              href="/locations/ahmedabad"
+              onClick={(e) => handleLinkClick(e, '/locations/ahmedabad')}
+              className="block p-2.5 bg-white/[0.03] hover:bg-[#dfb15b]/10 hover:text-[#dfb15b] border border-white/5 hover:border-[#dfb15b]/40 rounded-lg text-left transition-all group"
             >
               <div className="font-semibold text-stone-200 group-hover:text-[#dfb15b]">Ahmedabad</div>
               <div className="text-[10px] text-stone-400">Apparel Hub</div>
-            </button>
+            </a>
 
-            <button
-              onClick={() => onNavigate('/wholesale-fabric-jaipur')}
-              className="p-2.5 bg-white/[0.03] hover:bg-[#dfb15b]/10 hover:text-[#dfb15b] border border-white/5 hover:border-[#dfb15b]/40 rounded-lg text-left transition-all group"
+            <a
+              href="/locations/jaipur"
+              onClick={(e) => handleLinkClick(e, '/locations/jaipur')}
+              className="block p-2.5 bg-white/[0.03] hover:bg-[#dfb15b]/10 hover:text-[#dfb15b] border border-white/5 hover:border-[#dfb15b]/40 rounded-lg text-left transition-all group"
             >
               <div className="font-semibold text-stone-200 group-hover:text-[#dfb15b]">Jaipur</div>
               <div className="text-[10px] text-stone-400">Ethnic Wear Bases</div>
-            </button>
+            </a>
 
-            <button
-              onClick={() => onNavigate('/fabric-wholesale-bengaluru')}
-              className="p-2.5 bg-white/[0.03] hover:bg-[#dfb15b]/10 hover:text-[#dfb15b] border border-white/5 hover:border-[#dfb15b]/40 rounded-lg text-left transition-all group"
+            <a
+              href="/locations/bengaluru"
+              onClick={(e) => handleLinkClick(e, '/locations/bengaluru')}
+              className="block p-2.5 bg-white/[0.03] hover:bg-[#dfb15b]/10 hover:text-[#dfb15b] border border-white/5 hover:border-[#dfb15b]/40 rounded-lg text-left transition-all group"
             >
               <div className="font-semibold text-stone-200 group-hover:text-[#dfb15b]">Bengaluru</div>
               <div className="text-[10px] text-stone-400">Design Studios</div>
-            </button>
+            </a>
 
-            <button
-              onClick={() => onNavigate('/b2b-textile-india')}
-              className="p-2.5 bg-white/[0.03] hover:bg-[#dfb15b]/10 hover:text-[#dfb15b] border border-white/5 hover:border-[#dfb15b]/40 rounded-lg text-left transition-all group"
+            <a
+              href="/locations/india"
+              onClick={(e) => handleLinkClick(e, '/locations/india')}
+              className="block p-2.5 bg-white/[0.03] hover:bg-[#dfb15b]/10 hover:text-[#dfb15b] border border-white/5 hover:border-[#dfb15b]/40 rounded-lg text-left transition-all group"
             >
               <div className="font-semibold text-stone-200 group-hover:text-[#dfb15b]">Pan-India</div>
               <div className="text-[10px] text-stone-400">Bulk Sourcing</div>
-            </button>
+            </a>
           </div>
         </div>
 
@@ -407,21 +424,21 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </p>
 
           <div className="flex items-center gap-4 sm:gap-6 text-stone-300">
-            <button
-              type="button"
-              onClick={() => onNavigate('/contact')}
+            <a
+              href="/contact"
+              onClick={(e) => handleLinkClick(e, '/contact')}
               className="py-2 hover:text-white transition-colors cursor-pointer"
             >
               Privacy Policy
-            </button>
+            </a>
             <span aria-hidden="true" className="text-stone-500">·</span>
-            <button
-              type="button"
-              onClick={() => onNavigate('/contact')}
+            <a
+              href="/contact"
+              onClick={(e) => handleLinkClick(e, '/contact')}
               className="py-2 hover:text-white transition-colors cursor-pointer"
             >
               Terms of Supply
-            </button>
+            </a>
           </div>
         </div>
       </div>
