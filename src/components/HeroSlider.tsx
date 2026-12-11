@@ -157,8 +157,8 @@ const FALLBACK_SLIDES: Record<string, HeroSlide[]> = {
       buttonLink1: '/fabrics',
       buttonText2: 'REQUEST AN ENQUIRY',
       buttonLink2: '/enquiry',
-      imageUrl: '/slides/hero-desktop-20.jpg',
-      mobileImageUrl: '/slides/hero-mobile-20.jpg',
+      imageUrl: '/slides/hero-festive-desktop.jpg',
+      mobileImageUrl: '/slides/hero-festive-mobile.jpg',
       targetPage: 'home',
       sortOrder: 3,
       isActive: true,
@@ -234,12 +234,12 @@ const SlideImageRenderer: React.FC<{
       <img
         src={desktopSrc}
         alt={slide.heading || 'SRI FABRIC Wholesale Sarees and Luxury Textiles'}
-        className="w-full h-full object-cover object-center"
+        className="w-full h-full object-cover object-top"
         loading={isPriority ? 'eager' : 'lazy'}
         fetchPriority={isPriority ? 'high' : 'auto'}
         decoding={isPriority ? 'sync' : 'async'}
         width={1920}
-        height={1080}
+        height={845}
         onError={() => {
           if (!imgError) setImgError(true);
         }}
@@ -448,8 +448,8 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
 
   const heightClasses =
     variant === 'compact'
-      ? 'min-h-[380px] sm:min-h-[440px] lg:h-[calc(75vh-80px)] lg:min-h-[480px]'
-      : 'h-[calc(100vh-125px)] sm:h-[calc(100vh-96px)] lg:h-[calc(100vh-98px)] min-h-[400px] sm:min-h-[440px] max-h-[820px]';
+      ? 'w-full aspect-[9/16] max-h-[680px] md:max-h-[580px] md:aspect-[1880/845]'
+      : 'w-full aspect-[9/16] max-h-[820px] md:max-h-none md:aspect-[1880/845]';
 
   const prevSlideIdx = currentSlide > 0 ? currentSlide - 1 : -1;
   const nextSlideIdx = slides.length > 1 ? (currentSlide + 1) % slides.length : -1;
