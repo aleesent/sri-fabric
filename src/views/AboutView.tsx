@@ -172,7 +172,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
               {/* 2. CENTER-LEFT IVORY PANEL: SRI (Exact Original Text) */}
               <div className="absolute left-[30.6%] top-[14.8%] w-[22.6%] z-10 text-[#292929]">
                 <h1 className="text-[2.6cqi] font-serif font-bold text-[#650D18] tracking-wide leading-none mb-[1.0cqi]">
-                  SRI
+                  SRI<span className="sr-only"> FABRIC – Digital Fabric Designing &amp; Wholesale Textile Mill in Surat</span>
                 </h1>
                 <p className="text-[0.74cqi] text-[#292929] leading-[1.48] font-sans text-justify">
                   <strong>SRI</strong> is a well known service provider of Digital Fabric Designing and Printing. Our services are offered by our very professional, experienced and skilled team mates using advanced designing technologies. We have succeeded to serve number of clients .associated with garment industry with quality, innovation and competitive prices. We have attained 100% client satisfaction by serving our clients as par their exact requirements. Owing to our ethical business polices, client centric approach, timely execution and services offered with innovative ideas and creativity; we have been able to gain a respected position in the market.
@@ -240,9 +240,9 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
             
             {/* 1. Mobile Main Intro Text Card */}
             <div className="px-5 py-6 bg-[#FAF7F2] border-b border-[#B69A67]/20">
-              <h1 className="text-2xl font-serif font-bold text-[#650D18] tracking-wide mb-3">
+              <h2 className="text-2xl font-serif font-bold text-[#650D18] tracking-wide mb-3">
                 SRI
-              </h1>
+              </h2>
               <p className="text-sm text-[#292929] leading-relaxed font-sans text-justify mb-4">
                 <strong>SRI</strong> is a well known service provider of Digital Fabric Designing and Printing. Our services are offered by our very professional, experienced and skilled team mates using advanced designing technologies. We have succeeded to serve number of clients .associated with garment industry with quality, innovation and competitive prices. We have attained 100% client satisfaction by serving our clients as par their exact requirements. Owing to our ethical business polices, client centric approach, timely execution and services offered with innovative ideas and creativity; we have been able to gain a respected position in the market.
               </p>

@@ -73,7 +73,7 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({
           ).substring(0, 158),
           keywords: `${selectedCol.name}, ${selectedCol.name} wholesale Surat, B2B ${selectedCol.name} fabrics, SRI FABRIC collections`,
           canonicalPath: `/collections/${selectedCol.slug}`,
-          ogImage: selectedCol.imageUrl || '/assets/home-collections-banner.jpg',
+          ogImage: selectedCol.imageUrl || '/slides/hero-collection-desktop.jpg',
           ogImageAlt: `${selectedCol.name} wholesale textile collection by SRI FABRIC Surat`,
           jsonLd: [
             {

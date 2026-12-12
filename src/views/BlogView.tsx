@@ -138,9 +138,9 @@ export const BlogView: React.FC<BlogViewProps> = ({ initialSlug, onNavigate }) =
           continue;
         }
         elements.push(
-          <h1 key={i} className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#4a1122] mt-8 mb-4">
+          <h2 key={i} className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#4a1122] mt-8 mb-4">
             {parseInline(headingText)}
-          </h1>
+          </h2>
         );
         continue;
       }

@@ -79,7 +79,7 @@ export const LocationView: React.FC<LocationViewProps> = ({
         },
         {
           '@type': 'Country',
-          name: 'India',
+          name: location.country || 'India',
         },
       ],
       openingHoursSpecification: [
@@ -142,14 +142,31 @@ export const LocationView: React.FC<LocationViewProps> = ({
       {/* Breadcrumb Navigation */}
       <nav aria-label="Breadcrumb" className="bg-[#f0ece1] border-b border-stone-200 py-2.5 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex items-center gap-2 text-xs text-stone-600">
-          <button
-            onClick={() => onNavigate('/')}
+          <a
+            href="/"
+            onClick={(e) => {
+              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                e.preventDefault();
+                onNavigate('/');
+              }
+            }}
             className="hover:text-[#4a1122] transition-colors"
           >
             Home
-          </button>
+          </a>
           <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
-          <span className="text-stone-500">Wholesale Sourcing Hubs</span>
+          <a
+            href="/locations/india"
+            onClick={(e) => {
+              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                e.preventDefault();
+                onNavigate('/locations/india');
+              }
+            }}
+            className="text-stone-500 hover:text-[#4a1122] transition-colors"
+          >
+            Wholesale Sourcing Hubs
+          </a>
           <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
           <span className="font-semibold text-[#4a1122]">{location.name}</span>
         </div>
@@ -407,17 +424,24 @@ export const LocationView: React.FC<LocationViewProps> = ({
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
             {Object.values(SEO_LOCATIONS).map((loc) => (
-              <button
+              <a
                 key={loc.slug}
-                onClick={() => onNavigate(`/locations/${loc.slug}`)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                href={`/locations/${loc.slug}`}
+                onClick={(e) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                    e.preventDefault();
+                    onNavigate(`/locations/${loc.slug}`);
+                  }
+                }}
+                aria-current={loc.slug === location.slug ? 'page' : undefined}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer inline-block ${
                   loc.slug === location.slug
                     ? 'bg-[#4a1122] text-[#f7eedf] shadow-xs'
                     : 'bg-white text-stone-700 border border-stone-300 hover:border-[#dfb15b] hover:text-[#4a1122]'
                 }`}
               >
                 {loc.name} Wholesale
-              </button>
+              </a>
             ))}
           </div>
         </section>

@@ -1,10 +1,14 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fs from 'fs';
 import path from 'path';
 import { defineConfig, Plugin } from 'vite';
 import express from 'express';
 import { apiRouter } from './src/server/api.ts';
-import { injectRouteSeoHtmlAsync } from './src/server/seoHtmlInjector.ts';
+import {
+  getAllIndexableRoutesAsync,
+  injectRouteSeoHtmlAsync,
+} from './src/server/seoHtmlInjector.ts';
 import { generateRobotsTxt, generateSitemapXml } from './src/server/sitemapGenerator.ts';
 import { generateAiCatalogJson, generateLlmsTxt } from './src/server/agenticGenerator.ts';
 import { LOCATION_REDIRECT_MAP, ROUTE_ALIASES } from './src/config/seoPages.ts';
@@ -115,8 +119,50 @@ function expressApiPlugin(): Plugin {
       });
     },
     async transformIndexHtml(html, ctx) {
+      // During vite build, closeBundle handles multi-page HTML pre-rendering cleanly
+      if (ctx.bundle) return html;
       const reqUrl = ctx.originalUrl || ctx.path || '/';
       return injectRouteSeoHtmlAsync(html, reqUrl);
+    },
+    async closeBundle() {
+      const distDir = path.resolve(__dirname, 'dist');
+      const templatePath = path.join(distDir, 'index.html');
+      if (!fs.existsSync(templatePath)) return;
+
+      try {
+        const baseTemplate = fs.readFileSync(templatePath, 'utf-8');
+        const routes = await getAllIndexableRoutesAsync();
+
+        for (const route of routes) {
+          const rendered = await injectRouteSeoHtmlAsync(
+            baseTemplate,
+            route,
+            'https://www.srifabric.com'
+          );
+          if (route === '/') {
+            fs.writeFileSync(templatePath, rendered, 'utf-8');
+          } else {
+            const safeSegments = route
+              .replace(/^\/+|\/+$/g, '')
+              .split('/')
+              .filter((s) => s && s !== '..' && s !== '.');
+            if (safeSegments.length === 0) continue;
+            const outDir = path.join(distDir, ...safeSegments);
+            fs.mkdirSync(outDir, { recursive: true });
+            fs.writeFileSync(path.join(outDir, 'index.html'), rendered, 'utf-8');
+          }
+        }
+
+        // Keep static sitemap.xml in public/ and dist/ synced with all live routes
+        const sitemapXml = await generateSitemapXml('https://www.srifabric.com');
+        fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+        const publicSitemapPath = path.resolve(__dirname, 'public', 'sitemap.xml');
+        if (fs.existsSync(path.dirname(publicSitemapPath))) {
+          fs.writeFileSync(publicSitemapPath, sitemapXml, 'utf-8');
+        }
+      } catch (err) {
+        console.warn('Multi-page SEO pre-render notice:', err);
+      }
     },
   };
 }

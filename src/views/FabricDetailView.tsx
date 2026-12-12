@@ -61,17 +61,30 @@ export const FabricDetailView: React.FC<FabricDetailViewProps> = ({
   if (!fabric) {
     return (
       <div className="min-h-[70vh] bg-white flex flex-col items-center justify-center py-20 px-4 text-center space-y-4">
-        <h2 className="font-serif text-2xl font-normal text-stone-900">Product Not Found</h2>
+        <SEOHead
+          title="Product Not Found | SRI FABRIC Surat"
+          description="The requested wholesale fabric or saree could not be found. Browse our complete SRI FABRIC Surat catalogue."
+          keywords="SRI FABRIC, wholesale sarees Surat, wholesale fabrics Surat"
+          canonicalPath={`/fabrics/${slug}`}
+          robots="noindex, follow"
+          jsonLd={[]}
+        />
+        <h1 className="font-serif text-2xl font-normal text-stone-900">Product Not Found</h1>
         <p className="text-xs text-stone-500 max-w-sm font-sans">
-          The requested saree could not be found or is currently unavailable.
+          The requested item could not be found or is currently unavailable.
         </p>
-        <button
-          type="button"
-          onClick={onBack}
-          className="px-6 py-2.5 bg-[#4a1122] text-[#f7eedf] text-xs font-medium tracking-wider rounded-md cursor-pointer hover:bg-[#60192e] transition-colors"
+        <a
+          href="/fabrics"
+          onClick={(e) => {
+            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+              e.preventDefault();
+              onBack();
+            }
+          }}
+          className="px-6 py-2.5 bg-[#4a1122] text-[#f7eedf] text-xs font-medium tracking-wider rounded-md cursor-pointer hover:bg-[#60192e] transition-colors inline-block"
         >
-          Return to Sarees Collection
-        </button>
+          Return to Collections
+        </a>
       </div>
     );
   }
@@ -108,15 +121,34 @@ export const FabricDetailView: React.FC<FabricDetailViewProps> = ({
     fabric.primaryImageUrl ||
     '';
 
-  const isTopDupatta =
-    fabric.fabricType?.toLowerCase().includes('top') ||
-    fabric.fabricType?.toLowerCase().includes('dupatta') ||
-    fabric.keywords?.includes('SRI-TD') ||
-    fabric.name?.toLowerCase().includes('kurta set');
+  const ftLower = (fabric.fabricType || '').toLowerCase();
+  const kwLower = (fabric.keywords || '').toLowerCase();
+  const nameLower = (fabric.name || '').toLowerCase();
 
-  const categoryName = isTopDupatta ? 'Top + Dupatta' : (fabric.fabricType || 'Sarees');
-  const categoryPath = isTopDupatta ? '/top-dupatta' : '/sarees';
-  const designId = fabric.keywords || (isTopDupatta ? `SRI-TD-${String(1000 + fabric.id)}` : `SRI-SAR-${String(1000 + fabric.id)}`);
+  const isTopDupatta =
+    ftLower.includes('top') ||
+    ftLower.includes('dupatta') ||
+    kwLower.includes('sri-td') ||
+    nameLower.includes('kurta set');
+
+  const isSaree =
+    !isTopDupatta && (ftLower.includes('saree') || kwLower.includes('sri-sar'));
+
+  const categoryName = isTopDupatta ? 'Top + Dupatta' : isSaree ? 'Sarees' : 'Fabrics';
+  const categoryPath = isTopDupatta ? '/top-dupatta' : isSaree ? '/sarees' : '/fabrics';
+  const designId =
+    fabric.keywords ||
+    (isTopDupatta
+      ? `SRI-TD-${String(1000 + fabric.id)}`
+      : isSaree
+      ? `SRI-SAR-${String(1000 + fabric.id)}`
+      : `SRI-FAB-${String(1000 + fabric.id)}`);
+
+  const seoDescription = (
+    fabric.description && fabric.description.length > 40
+      ? fabric.description
+      : `Wholesale ${fabric.name} (${categoryName}) direct from SRI FABRIC Surat. Ready-stock bulk supply, sample swatches, and made-to-order B2B production.`
+  ).slice(0, 158);
 
   // Build clean WhatsApp message URL
   const isLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname.includes('run.app'));
@@ -204,11 +236,11 @@ export const FabricDetailView: React.FC<FabricDetailViewProps> = ({
   return (
     <div className="bg-white min-h-[calc(100vh-120px)] pt-3 sm:pt-4 lg:pt-5 pb-12 sm:pb-16">
       <SEOHead
-        title={`${fabric.name} | Wholesale Surat – SRI FABRIC`}
-        description={`Wholesale ${fabric.name} (${categoryName}) direct from SRI FABRIC Surat. Ready-stock & made-to-order B2B bulk sourcing. Call +91 98751 98837.`}
+        title={`${fabric.name} | Wholesale Surat – SRI FABRIC`.slice(0, 65)}
+        description={seoDescription}
         keywords={`${fabric.name}, ${fabric.name} wholesale, ${categoryName} wholesale Surat, ${fabric.fabricType || ''} fabric Surat, ${fabric.composition || ''} textile mill, buy ${fabric.name} bulk India`}
         canonicalPath={`/fabrics/${fabric.slug}`}
-        ogImage={fabric.primaryImageUrl || '/slides/hero-fabrics-home.jpg'}
+        ogImage={fabric.primaryImageUrl || '/slides/hero-collection-desktop.jpg'}
         ogImageAlt={`${fabric.name} — SRI FABRIC Surat`}
         ogType="product"
         jsonLd={productJsonLd}

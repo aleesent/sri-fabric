@@ -433,28 +433,170 @@ function enrichCategoryWithItemList(seo: PageSeoConfig, cleanPath: string, allFa
   };
 }
 
-function resolveWithSnapshot(rawPathname: string, snap: DynamicSeoSnapshot): PageSeoConfig {
+interface ResolvedRouteSeo {
+  seo: PageSeoConfig;
+  statusCode: number;
+  ssrMainHtml: string;
+}
+
+function buildNotFoundSeo(cleanPath: string): PageSeoConfig {
+  return {
+    path: cleanPath,
+    title: `Page Not Found | ${SITE_NAME} Surat`,
+    description:
+      'The page you requested could not be found on SRI FABRIC. Explore our wholesale sarees, printed fabrics, and top + dupatta collections from Surat.',
+    keywords: 'SRI FABRIC, wholesale fabrics Surat, wholesale sarees Surat',
+    canonicalPath: cleanPath,
+    ogImage: '/slides/hero-collection-desktop.jpg',
+    ogImageAlt: 'SRI FABRIC Surat — Wholesale Sarees & Fabrics',
+    ogType: 'website',
+    robots: 'noindex, follow',
+    jsonLd: [],
+  };
+}
+
+function renderSiteLinksNav(): string {
+  const links = [
+    { href: '/', label: 'Home' },
+    { href: '/sarees', label: 'Wholesale Sarees' },
+    { href: '/fabrics', label: 'Wholesale Fabrics' },
+    { href: '/top-dupatta', label: 'Top + Dupatta Sets' },
+    { href: '/collections', label: 'Collections' },
+    { href: '/manufacturing', label: 'Manufacturing' },
+    { href: '/about', label: 'About Us' },
+    { href: '/blog', label: 'Textile Blog' },
+    { href: '/contact', label: 'Contact & Swatches' },
+  ];
+  return `<nav aria-label="Primary Navigation">${links
+    .map((l) => `<a href="${l.href}">${escapeHtmlText(l.label)}</a>`)
+    .join(' | ')}</nav>`;
+}
+
+function renderLocationHubLinks(): string {
+  const items = Object.values(SEO_LOCATIONS)
+    .map(
+      (loc) =>
+        `<li><a href="/locations/${escapeHtmlAttr(loc.slug)}">Wholesale Fabrics &amp; Sarees ${escapeHtmlText(loc.name)}</a></li>`
+    )
+    .join('');
+  return `<section><h2>B2B Wholesale Textile Supply Across India</h2><ul>${items}</ul></section>`;
+}
+
+function renderProductLinksSection(heading: string, items: any[]): string {
+  if (!items.length) return '';
+  const list = items
+    .slice(0, 18)
+    .map(
+      (p) =>
+        `<li><a href="/fabrics/${escapeHtmlAttr(p.slug)}">${escapeHtmlText(p.name)}</a></li>`
+    )
+    .join('');
+  return `<section><h2>${escapeHtmlText(heading)}</h2><ul>${list}</ul></section>`;
+}
+
+function buildSsrBodySnapshot(
+  seo: PageSeoConfig,
+  cleanPath: string,
+  snap: DynamicSeoSnapshot,
+  extraMainHtml = ''
+): string {
+  const h1Text = seo.title.split('|')[0].split('–')[0].trim() || seo.title;
+  return `<div class="max-w-5xl mx-auto px-6 py-12 text-[#1c1917] bg-[#faf7f2]"><header>${renderSiteLinksNav()}</header><main><h1>${escapeHtmlText(h1Text)}</h1><p>${escapeHtmlText(seo.description)}</p>${extraMainHtml}</main><footer><p>SRI FABRIC — Ring Road Textile Market, Surat - 395002, Gujarat, India | +91 98751 98837 | info@srifabrics.com</p></footer></div>`;
+}
+
+function resolveWithSnapshotDetailed(rawPathname: string, snap: DynamicSeoSnapshot): ResolvedRouteSeo {
   const cleanPath = (rawPathname || '/').split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
+
+  // 0. Admin routes (always noindex)
+  if (cleanPath.startsWith('/admin') || cleanPath.startsWith('/arvexa')) {
+    const seo = resolveStaticPageSeo(cleanPath);
+    return {
+      seo,
+      statusCode: 200,
+      ssrMainHtml: buildSsrBodySnapshot(seo, cleanPath, snap),
+    };
+  }
 
   // 1. Dynamic Product Detail Route (/fabrics/:slug)
   if (cleanPath.startsWith('/fabrics/')) {
     const slug = cleanPath.replace('/fabrics/', '');
     const matched = snap.fabricsBySlug.get(slug);
-    if (matched) return buildProductSeo(matched, cleanPath);
+    if (matched) {
+      const seo = buildProductSeo(matched, cleanPath);
+      const cat = classifyCategoryMeta(matched);
+      const specs = [
+        matched.fabricType ? `Category: ${matched.fabricType}` : '',
+        matched.composition ? `Composition: ${matched.composition}` : '',
+        matched.moq ? `MOQ: ${matched.moq}` : '',
+      ]
+        .filter(Boolean)
+        .map((s) => `<li>${escapeHtmlText(s)}</li>`)
+        .join('');
+      const extra = `<nav aria-label="Breadcrumb"><a href="/">Home</a> &gt; <a href="${cat.path}">${escapeHtmlText(cat.name)}</a> &gt; <span>${escapeHtmlText(matched.name)}</span></nav>${specs ? `<ul>${specs}</ul>` : ''}<p><a href="/contact">Request Wholesale Quote &amp; Swatches</a></p>`;
+      return {
+        seo,
+        statusCode: 200,
+        ssrMainHtml: buildSsrBodySnapshot(seo, cleanPath, snap, extra),
+      };
+    }
+    const notFoundSeo = buildNotFoundSeo(cleanPath);
+    return {
+      seo: notFoundSeo,
+      statusCode: 404,
+      ssrMainHtml: buildSsrBodySnapshot(
+        notFoundSeo,
+        cleanPath,
+        snap,
+        renderProductLinksSection('Browse Wholesale Sarees & Fabrics', snap.allFabrics)
+      ),
+    };
   }
 
   // 2. Dynamic Blog Detail Route (/blog/:slug)
   if (cleanPath.startsWith('/blog/')) {
     const slug = cleanPath.replace('/blog/', '');
     const post = snap.blogsBySlug.get(slug);
-    if (post) return buildBlogSeo(post, cleanPath);
+    if (post) {
+      const seo = buildBlogSeo(post, cleanPath);
+      const extra = `<nav aria-label="Breadcrumb"><a href="/">Home</a> &gt; <a href="/blog">Blog</a> &gt; <span>${escapeHtmlText(post.title)}</span></nav><article><p>${escapeHtmlText(post.excerpt || '')}</p><p><a href="/blog">View All Textile Sourcing Guides</a></p></article>`;
+      return {
+        seo,
+        statusCode: 200,
+        ssrMainHtml: buildSsrBodySnapshot(seo, cleanPath, snap, extra),
+      };
+    }
+    const notFoundSeo = buildNotFoundSeo(cleanPath);
+    return {
+      seo: notFoundSeo,
+      statusCode: 404,
+      ssrMainHtml: buildSsrBodySnapshot(notFoundSeo, cleanPath, snap),
+    };
   }
 
   // 3. Collection Detail Route (/collections/:slug)
   if (cleanPath.startsWith('/collections/')) {
     const slug = cleanPath.replace('/collections/', '');
     const colSeo = buildCollectionSeo(slug, snap, cleanPath);
-    if (colSeo) return colSeo;
+    if (colSeo) {
+      const colLinks = Array.from(snap.collectionsBySlug.values())
+        .map(
+          (c) =>
+            `<li><a href="/collections/${escapeHtmlAttr(c.slug)}">${escapeHtmlText(c.name)}</a></li>`
+        )
+        .join('');
+      const extra = `<section><h2>Explore Curated Collections</h2><ul>${colLinks}</ul></section>${renderProductLinksSection('Featured Wholesale Products', snap.allFabrics.slice(0, 12))}`;
+      return {
+        seo: colSeo,
+        statusCode: 200,
+        ssrMainHtml: buildSsrBodySnapshot(colSeo, cleanPath, snap, extra),
+      };
+    }
+    const notFoundSeo = buildNotFoundSeo(cleanPath);
+    return {
+      seo: notFoundSeo,
+      statusCode: 404,
+      ssrMainHtml: buildSsrBodySnapshot(notFoundSeo, cleanPath, snap),
+    };
   }
 
   // 4. Location Hub Routes (/locations/:slug or shorthand aliases)
@@ -467,12 +609,82 @@ function resolveWithSnapshot(rawPathname: string, snap: DynamicSeoSnapshot): Pag
 
   if (locationSlug) {
     const locSeo = buildLocationSeo(locationSlug, cleanPath);
-    if (locSeo) return locSeo;
+    const loc = SEO_LOCATIONS[locationSlug];
+    if (locSeo && loc) {
+      const extra = `<p>${escapeHtmlText(loc.subheading)}</p><p>${escapeHtmlText(loc.marketContext || '')}</p>${renderLocationHubLinks()}`;
+      return {
+        seo: locSeo,
+        statusCode: 200,
+        ssrMainHtml: buildSsrBodySnapshot(locSeo, cleanPath, snap, extra),
+      };
+    }
+    const notFoundSeo = buildNotFoundSeo(cleanPath);
+    return {
+      seo: notFoundSeo,
+      statusCode: 404,
+      ssrMainHtml: buildSsrBodySnapshot(notFoundSeo, cleanPath, snap, renderLocationHubLinks()),
+    };
   }
 
-  // 5. Static Core Multi-Page Routes enriched with category ItemLists
+  // 5. Known Static Core Multi-Page Routes
+  const normalizedStatic = PAGE_SEO_CONFIG[cleanPath]
+    ? cleanPath
+    : resolveStaticPageSeo(cleanPath).canonicalPath;
+  const isKnownStaticRoute =
+    cleanPath === '/' ||
+    Boolean(PAGE_SEO_CONFIG[cleanPath]) ||
+    Boolean(LOCATION_REDIRECT_MAP[cleanPath]) ||
+    cleanPath !== '/' && normalizedStatic !== '/';
+
+  if (!isKnownStaticRoute) {
+    const notFoundSeo = buildNotFoundSeo(cleanPath);
+    return {
+      seo: notFoundSeo,
+      statusCode: 404,
+      ssrMainHtml: buildSsrBodySnapshot(notFoundSeo, cleanPath, snap, renderLocationHubLinks()),
+    };
+  }
+
   const staticSeo = resolveStaticPageSeo(cleanPath);
-  return enrichCategoryWithItemList(staticSeo, staticSeo.canonicalPath, snap.allFabrics);
+  const enriched = enrichCategoryWithItemList(staticSeo, staticSeo.canonicalPath, snap.allFabrics);
+
+  let extraHtml = '';
+  if (enriched.canonicalPath === '/sarees' || enriched.canonicalPath === '/fabrics' || enriched.canonicalPath === '/top-dupatta') {
+    const catProducts = snap.allFabrics.filter(
+      (f) => classifyCategoryMeta(f).path === enriched.canonicalPath
+    );
+    extraHtml = renderProductLinksSection(`Wholesale ${enriched.title.split('|')[0].trim()}`, catProducts);
+  } else if (enriched.canonicalPath === '/collections') {
+    const colLinks = Array.from(snap.collectionsBySlug.values())
+      .map(
+        (c) =>
+          `<li><a href="/collections/${escapeHtmlAttr(c.slug)}">${escapeHtmlText(c.name)}</a></li>`
+      )
+      .join('');
+    extraHtml = `<section><h2>Wholesale Textile Collections</h2><ul>${colLinks}</ul></section>`;
+  } else if (enriched.canonicalPath === '/blog') {
+    const blogLinks = Array.from(snap.blogsBySlug.values())
+      .map(
+        (b) =>
+          `<li><a href="/blog/${escapeHtmlAttr(b.slug)}">${escapeHtmlText(b.title)}</a> — ${escapeHtmlText(truncateSeoText(b.excerpt || '', 120))}</li>`
+      )
+      .join('');
+    extraHtml = `<section><h2>Textile Sourcing Guides &amp; Articles</h2><ul>${blogLinks}</ul></section>`;
+  } else if (enriched.canonicalPath === '/') {
+    extraHtml = `${renderProductLinksSection('Featured Wholesale Sarees & Fabrics', snap.allFabrics.slice(0, 12))}${renderLocationHubLinks()}`;
+  } else {
+    extraHtml = renderLocationHubLinks();
+  }
+
+  return {
+    seo: enriched,
+    statusCode: 200,
+    ssrMainHtml: buildSsrBodySnapshot(enriched, cleanPath, snap, extraHtml),
+  };
+}
+
+function resolveWithSnapshot(rawPathname: string, snap: DynamicSeoSnapshot): PageSeoConfig {
+  return resolveWithSnapshotDetailed(rawPathname, snap).seo;
 }
 
 export function resolveDynamicServerSeo(rawPathname: string): PageSeoConfig {
@@ -485,12 +697,17 @@ export async function resolveDynamicServerSeoAsync(rawPathname: string): Promise
   return resolveWithSnapshot(rawPathname, snap);
 }
 
-function applySeoToHtml(htmlTemplate: string, seo: PageSeoConfig, originOverride?: string): string {
+function applySeoToHtml(
+  htmlTemplate: string,
+  seo: PageSeoConfig,
+  originOverride?: string,
+  ssrMainHtml?: string
+): string {
   const canonicalOrigin = (originOverride || SITE_URL).replace(/\/+$/, '');
   const canonicalUrl = `${canonicalOrigin}${
     seo.canonicalPath.startsWith('/') ? seo.canonicalPath : `/${seo.canonicalPath}`
   }`;
-  const ogImageUrl = toAbsoluteUrl(seo.ogImage, '/slides/hero-fabrics-home.jpg', canonicalOrigin);
+  const ogImageUrl = toAbsoluteUrl(seo.ogImage, '/slides/hero-collection-desktop.jpg', canonicalOrigin);
 
   let html = htmlTemplate;
 
@@ -578,6 +795,14 @@ function applySeoToHtml(htmlTemplate: string, seo: PageSeoConfig, originOverride
     `<meta name="twitter:image:alt" content="${escapeHtmlAttr(seo.ogImageAlt)}" />`
   );
 
+  // Remove homepage-only hero image preloads on secondary pages to preserve Core Web Vitals
+  if (seo.canonicalPath !== '/') {
+    html = html.replace(
+      /\s*<link\s+rel="preload"\s+as="image"[\s\S]*?href="\/slides\/hero-[^"]*"[\s\S]*?\/>/gi,
+      ''
+    );
+  }
+
   // Route-specific Schema.org JSON-LD
   const hasJsonLd = Array.isArray(seo.jsonLd) ? seo.jsonLd.length > 0 : Boolean(seo.jsonLd);
   const jsonLdScript = hasJsonLd
@@ -588,6 +813,16 @@ function applySeoToHtml(htmlTemplate: string, seo: PageSeoConfig, originOverride
     html = html.replace(/<script[^>]*id="route-page-jsonld"[^>]*>[\s\S]*?<\/script>/i, jsonLdScript);
   } else if (hasJsonLd) {
     html = html.replace('</head>', `    ${jsonLdScript}\n  </head>`);
+  }
+
+  // Inject crawler-readable semantic SSR body inside #root (idempotent & cleanly replaced by React on mount)
+  if (ssrMainHtml) {
+    const markedSsr = `<!--ssr-start-->${ssrMainHtml}<!--ssr-end-->`;
+    if (/<!--ssr-start-->[\s\S]*?<!--ssr-end-->/.test(html)) {
+      html = html.replace(/<!--ssr-start-->[\s\S]*?<!--ssr-end-->/, markedSsr);
+    } else if (/<div\s+id="root"\s*><\/div>/i.test(html)) {
+      html = html.replace(/<div\s+id="root"\s*><\/div>/i, `<div id="root">${markedSsr}</div>`);
+    }
   }
 
   return html;
@@ -601,8 +836,9 @@ export function injectRouteSeoHtml(
   rawPathname: string,
   originOverride?: string
 ): string {
-  const seo = resolveDynamicServerSeo(rawPathname);
-  return applySeoToHtml(htmlTemplate, seo, originOverride);
+  const snap = cachedSnapshot || buildFallbackSnapshot();
+  const resolved = resolveWithSnapshotDetailed(rawPathname, snap);
+  return applySeoToHtml(htmlTemplate, resolved.seo, originOverride, resolved.ssrMainHtml);
 }
 
 /**
@@ -613,6 +849,60 @@ export async function injectRouteSeoHtmlAsync(
   rawPathname: string,
   originOverride?: string
 ): Promise<string> {
-  const seo = await resolveDynamicServerSeoAsync(rawPathname);
-  return applySeoToHtml(htmlTemplate, seo, originOverride);
+  const { html } = await injectRouteSeoHtmlWithStatusAsync(htmlTemplate, rawPathname, originOverride);
+  return html;
+}
+
+/**
+ * Async server-side route SEO injection returning both rendered HTML and HTTP status (200 or 404).
+ */
+export async function injectRouteSeoHtmlWithStatusAsync(
+  htmlTemplate: string,
+  rawPathname: string,
+  originOverride?: string
+): Promise<{ html: string; statusCode: number; seo: PageSeoConfig }> {
+  const snap = await getDynamicSeoSnapshot();
+  const resolved = resolveWithSnapshotDetailed(rawPathname, snap);
+  return {
+    html: applySeoToHtml(htmlTemplate, resolved.seo, originOverride, resolved.ssrMainHtml),
+    statusCode: resolved.statusCode,
+    seo: resolved.seo,
+  };
+}
+
+/**
+ * Returns every public indexable multi-page route path for build-time static pre-rendering.
+ */
+export async function getAllIndexableRoutesAsync(): Promise<string[]> {
+  const snap = await getDynamicSeoSnapshot();
+  const routes = new Set<string>([
+    '/',
+    '/sarees',
+    '/fabrics',
+    '/top-dupatta',
+    '/collections',
+    '/collections/pure-silk',
+    '/collections/royal-chinon',
+    '/collections/organza',
+    '/collections/georgette-luxe',
+    '/manufacturing',
+    '/about',
+    '/contact',
+    '/blog',
+  ]);
+
+  for (const slug of Object.keys(SEO_LOCATIONS)) {
+    routes.add(`/locations/${slug}`);
+  }
+  for (const colSlug of snap.collectionsBySlug.keys()) {
+    routes.add(`/collections/${colSlug}`);
+  }
+  for (const blogSlug of snap.blogsBySlug.keys()) {
+    routes.add(`/blog/${blogSlug}`);
+  }
+  for (const fabricSlug of snap.fabricsBySlug.keys()) {
+    routes.add(`/fabrics/${fabricSlug}`);
+  }
+
+  return Array.from(routes);
 }

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 import { apiRouter } from './src/server/api.ts';
 import { generateRobotsTxt, generateSitemapXml } from './src/server/sitemapGenerator.ts';
 import { generateAiCatalogJson, generateLlmsTxt } from './src/server/agenticGenerator.ts';
-import { injectRouteSeoHtmlAsync } from './src/server/seoHtmlInjector.ts';
+import { injectRouteSeoHtmlWithStatusAsync } from './src/server/seoHtmlInjector.ts';
 import { LOCATION_REDIRECT_MAP, ROUTE_ALIASES } from './src/config/seoPages.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -204,8 +204,12 @@ app.get('*', async (req, res) => {
       host.includes('0.0.0.0') ||
       host.includes('run.app');
     const origin = isLocal && host ? `${proto}://${host}` : 'https://www.srifabric.com';
-    const html = await injectRouteSeoHtmlAsync(getIndexHtmlTemplate(), req.path, origin);
-    res.send(html);
+    const { html, statusCode } = await injectRouteSeoHtmlWithStatusAsync(
+      getIndexHtmlTemplate(),
+      req.path,
+      origin
+    );
+    res.status(statusCode).send(html);
   } catch {
     res.sendFile(distIndexPath);
   }
