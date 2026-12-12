@@ -7,6 +7,7 @@ const KNOWN_MOBILE_SLIDES = new Set([
   'hero-mobile-20',
   'hero-mobile-21',
   'hero-festive-mobile',
+  'hero-collection-mobile',
 ]);
 
 const KNOWN_DESKTOP_SLIDES = new Set([
@@ -15,6 +16,7 @@ const KNOWN_DESKTOP_SLIDES = new Set([
   'hero-desktop-20',
   'hero-desktop-21',
   'hero-festive-desktop',
+  'hero-collection-desktop',
   'hero-fabrics-2',
   'hero-sarees-2',
   'hero-kurti-2',

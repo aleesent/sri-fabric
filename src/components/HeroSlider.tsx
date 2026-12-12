@@ -23,8 +23,8 @@ const FALLBACK_SLIDES: Record<string, HeroSlide[]> = {
       buttonLink1: '/fabrics',
       buttonText2: 'REQUEST SAMPLE SWATCH',
       buttonLink2: '/enquiry',
-      imageUrl: '/slides/hero-fabrics-5.jpg',
-      mobileImageUrl: '/slides/hero-mobile-5.jpg',
+      imageUrl: '/slides/hero-collection-desktop.jpg',
+      mobileImageUrl: '/slides/hero-collection-mobile.jpg',
       targetPage: 'fabrics',
       sortOrder: 1,
       isActive: true,
@@ -125,8 +125,8 @@ const FALLBACK_SLIDES: Record<string, HeroSlide[]> = {
       buttonLink1: '/fabrics',
       buttonText2: 'REQUEST SAMPLE SWATCH',
       buttonLink2: '/enquiry',
-      imageUrl: '/slides/hero-fabrics-5.jpg',
-      mobileImageUrl: '/slides/hero-mobile-5.jpg',
+      imageUrl: '/slides/hero-collection-desktop.jpg',
+      mobileImageUrl: '/slides/hero-collection-mobile.jpg',
       targetPage: 'fabrics',
       sortOrder: 2,
       isActive: true,
@@ -198,7 +198,7 @@ const SlideImageRenderer: React.FC<{
       ? '/slides/hero-kurti-home.jpg'
       : slide.targetPage === 'sarees'
       ? '/slides/hero-sarees-7.jpg'
-      : '/slides/hero-fabrics-5.jpg';
+      : '/slides/hero-collection-desktop.jpg';
 
   const [imgError, setImgError] = useState(false);
 
@@ -234,7 +234,7 @@ const SlideImageRenderer: React.FC<{
       <img
         src={desktopSrc}
         alt={slide.heading || 'SRI FABRIC Wholesale Sarees and Luxury Textiles'}
-        className="w-full h-full object-cover object-top"
+        className="w-full h-full object-cover object-top lg:object-fill"
         loading={isPriority ? 'eager' : 'lazy'}
         fetchPriority={isPriority ? 'high' : 'auto'}
         decoding={isPriority ? 'sync' : 'async'}
@@ -448,8 +448,8 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
 
   const heightClasses =
     variant === 'compact'
-      ? 'w-full aspect-[9/16] max-h-[680px] md:max-h-[580px] md:aspect-[1880/845]'
-      : 'w-full aspect-[9/16] max-h-[820px] md:max-h-none md:aspect-[1880/845]';
+      ? 'w-full aspect-[9/16] max-h-[680px] md:max-h-[580px] md:aspect-[1920/835] lg:aspect-auto lg:h-[clamp(420px,calc(75vh-120px),45vw)]'
+      : 'w-full aspect-[9/16] max-h-[820px] md:max-h-none md:aspect-[1920/835] lg:aspect-auto lg:h-[clamp(480px,calc(100vh-150px),50vw)]';
 
   const prevSlideIdx = currentSlide > 0 ? currentSlide - 1 : -1;
   const nextSlideIdx = slides.length > 1 ? (currentSlide + 1) % slides.length : -1;
