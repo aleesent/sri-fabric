@@ -35,6 +35,8 @@ export const LazyImage: React.FC<LazyImageProps> = ({
   const [hasError, setHasError] = useState(false);
   const [isInView, setIsInView] = useState(priority);
   const containerRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const prevSrcRef = useRef(src);
 
   // IntersectionObserver for smooth lazy-loading below the fold
   useEffect(() => {
@@ -69,10 +71,13 @@ export const LazyImage: React.FC<LazyImageProps> = ({
     return () => observer.disconnect();
   }, [priority]);
 
-  // Reset state if src changes
+  // Reset state only when src actually changes to a new URL
   useEffect(() => {
-    setIsLoaded(false);
-    setHasError(false);
+    if (prevSrcRef.current !== src) {
+      prevSrcRef.current = src;
+      setIsLoaded(false);
+      setHasError(false);
+    }
   }, [src]);
 
   const handleImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -91,6 +96,14 @@ export const LazyImage: React.FC<LazyImageProps> = ({
   const resolvedSrcSet = !hasError ? srcSet || responsive.srcSet : undefined;
   const resolvedSizes = !hasError ? sizes || responsive.sizes : undefined;
 
+  // Reveal immediately if the image is already decoded from browser cache
+  useEffect(() => {
+    const img = imgRef.current;
+    if (isInView && img && img.complete && img.naturalWidth > 0) {
+      setIsLoaded(true);
+    }
+  }, [isInView, imageSrc]);
+
   return (
     <div
       ref={containerRef}
@@ -99,6 +112,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
     >
       {isInView && (
         <img
+          ref={imgRef}
           src={imageSrc}
           srcSet={resolvedSrcSet}
           sizes={resolvedSizes}

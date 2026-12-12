@@ -419,8 +419,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           <p>© {new Date().getFullYear()} SRI Fabrics. All rights reserved.</p>
 
           <p className="text-stone-300 tracking-wide text-[11px] text-center">
-            Designed &amp; Developed by{' '}
-            <span className="text-[#dfb15b] font-semibold tracking-wider">ArvexaStudio</span>
+            <a
+              href="https://www.arvexastudio.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 hover:text-white transition-colors group"
+            >
+              <span>Designed &amp; Developed by</span>
+              <span className="text-[#dfb15b] group-hover:underline font-semibold tracking-wider">ArvexaStudio</span>
+            </a>
           </p>
 
           <div className="flex items-center gap-4 sm:gap-6 text-stone-300">

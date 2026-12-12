@@ -89,10 +89,10 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
             <div className="relative w-full aspect-[1682/935] [container-type:inline-size]">
               
               {/* Background Image Artwork */}
-              <picture>
-                <source srcSet="/company intro.webp" type="image/webp" />
+              <picture className="block absolute inset-0 w-full h-full">
+                <source srcSet="/company-intro.webp" type="image/webp" />
                 <img 
-                  src="/company intro.png" 
+                  src="/company-intro.png" 
                   alt="SRI FABRIC — Company Introduction & Printing Services"
                   width={1682}
                   height={935}
@@ -379,75 +379,51 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
           id="founder-story" 
           className="w-full scroll-mt-24"
         >
-          {/* DESKTOP VIEW (>= 750px) */}
+          {/* DESKTOP VIEW (>= 750px): Full-Width Original Founder Canvas Plate */}
           <div className="hidden min-[750px]:block w-full bg-[#FAF7F2] border-y border-[#B69A67]/25 shadow-sm overflow-hidden">
-            <div className="w-full grid grid-cols-2 items-stretch gap-0">
+            <div className="relative w-full aspect-[2060/763] [container-type:inline-size]">
               
-              {/* LHS: Text Panel (Full Left-Hand Available Width) */}
-              <div className="w-full bg-[#FAF7F2] px-6 sm:px-10 lg:px-14 xl:px-20 py-10 sm:py-14 lg:py-16 flex flex-col justify-center border-r border-[#B69A67]/20">
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#650D18] leading-tight mb-3">
+              {/* Full-Width Founder Artwork Background (Ivory Left Panel + Fabric Photography Right) */}
+              <picture className="block absolute inset-0 w-full h-full">
+                <source srcSet="/our-founder.webp" type="image/webp" />
+                <img 
+                  src="/our-founder.png" 
+                  alt="SRI FABRIC — Founder Story Mr. Jignesh Mehta" 
+                  width={2060}
+                  height={763}
+                  className="w-full h-full block object-cover select-none pointer-events-none"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+
+              {/* Left Ivory Panel: Founder Biography (Fits cleanly between 4.6% brocade border and 50.7%+ curved seam) */}
+              <div className="absolute left-[7.4%] top-[6%] bottom-[6%] w-[41.2%] z-10 flex flex-col justify-center text-[#292929]">
+                <h2 className="text-[2.3cqi] font-serif font-bold text-[#650D18] leading-tight mb-[0.55cqi]">
                   Mr. Jignesh Mehta
                 </h2>
 
-                <div className="flex items-center gap-2 mb-6">
-                  <div className="w-12 h-px bg-[#292929]/40" />
-                  <span className="text-xs text-[#292929]">❖</span>
-                  <div className="w-12 h-px bg-[#292929]/40" />
+                <div className="flex items-center gap-[0.5cqi] mb-[1.05cqi]">
+                  <div className="w-[3.4cqi] h-px bg-[#292929]/40" />
+                  <span className="text-[0.8cqi] text-[#292929]">❖</span>
+                  <div className="w-[3.4cqi] h-px bg-[#292929]/40" />
                 </div>
 
-                <p className="text-sm sm:text-base lg:text-[15px] xl:text-base text-[#292929] leading-relaxed font-sans mb-4">
+                <p className="text-[0.88cqi] text-[#292929] leading-[1.48] font-sans mb-[0.65cqi]">
                   When one visionary man set out, on his mission to fulfill his dream of the perfect digital fabric printing for the world, his passion gave birth to a company called <strong className="text-[#292929] font-bold">SRI</strong>.
                 </p>
 
-                <p className="text-sm sm:text-base lg:text-[15px] xl:text-base text-[#292929] leading-relaxed font-sans mb-4">
+                <p className="text-[0.88cqi] text-[#292929] leading-[1.48] font-sans mb-[0.65cqi]">
                   The man is Jignesh Mehta. His enthusiasm for quality digital fabrics printing inspired him to bring innovations to <strong className="text-[#292929] font-bold">SRI</strong> since its inception in <strong className="text-[#650D18] font-bold">2015</strong>.
                 </p>
 
-                <p className="text-sm sm:text-base lg:text-[15px] xl:text-base text-[#292929] leading-relaxed font-sans mb-4">
+                <p className="text-[0.88cqi] text-[#292929] leading-[1.48] font-sans mb-[0.65cqi]">
                   He come with a complete love of fabrics and printing with a special passion for design. His challenge is to combine the originality of design with a printing process that promotes excellence, combining the creativity, elegance, style and art to obtain a result that makes one’s home and personal accessories feel unique and attractive. With the textural sense of a perfectly chosen fabric and color with special attention to detail, he wants to transform his vision so that it provokes, stimulates, and complements your life style.
                 </p>
 
-                <p className="text-sm sm:text-base lg:text-[15px] xl:text-base text-[#292929] leading-relaxed font-sans">
+                <p className="text-[0.88cqi] text-[#292929] leading-[1.48] font-sans">
                   With 30 years of experience in textile design and textile product development, he has developed new scope in the Apparel, Home Furnishing, Art Installation, Merchandised Display.
                 </p>
-              </div>
-
-              {/* RHS: Image Container (Full Right-Hand Available Width) */}
-              <div className="relative w-full h-full min-h-[380px] sm:min-h-[460px] lg:min-h-[520px] overflow-hidden bg-[#180409]">
-                <LazyImage 
-                  src="/our founder.webp" 
-                  fallbackSrc="/our founder.png"
-                  alt="SRI FABRIC — Founder Story Mr. Jignesh Mehta" 
-                  width={800}
-                  height={600}
-                  className="w-full h-full block object-cover select-none pointer-events-none"
-                  containerClassName="w-full h-full"
-                />
-
-                {/* Right Brocade Overlay: A VISION WOVEN WITH PASSION */}
-                <div className="absolute right-6 sm:right-10 top-8 z-10 text-center text-white select-none pointer-events-none max-w-[210px]">
-                  <div className="flex justify-center mb-2">
-                    <div className="text-base text-[#E5D7B7]">❖</div>
-                  </div>
-
-                  <h3 className="text-base sm:text-lg font-serif font-normal tracking-[0.22em] text-white uppercase leading-snug mb-2">
-                    A VISION<br />
-                    WOVEN WITH<br />
-                    PASSION
-                  </h3>
-
-                  <div className="flex items-center justify-center gap-2 mb-2">
-                    <div className="w-8 h-px bg-[#E5D7B7]/60" />
-                    <span className="text-[10px] text-[#E5D7B7]">❖</span>
-                    <div className="w-8 h-px bg-[#E5D7B7]/60" />
-                  </div>
-
-                  <p className="text-[10px] sm:text-xs font-sans tracking-[0.26em] text-[#E5D7B7] uppercase font-medium leading-relaxed">
-                    FABRICS FOR<br />
-                    A BRIGHTER<br />
-                    TOMORROW
-                  </p>
-                </div>
               </div>
 
             </div>
@@ -485,31 +461,17 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
               </p>
             </div>
 
-            {/* 2. Mobile Founder Visual Banner */}
-            <div className="relative w-full h-[260px] sm:h-[320px] overflow-hidden bg-[#180409]">
+            {/* 2. Mobile Founder Visual Banner (Clean Fabric-Only Crop) */}
+            <div className="relative w-full aspect-[850/600] sm:aspect-[16/10] overflow-hidden bg-[#180409]">
               <LazyImage 
-                src="/our founder.webp" 
-                fallbackSrc="/our founder.png"
+                src="/our-founder-mobile.webp" 
+                fallbackSrc="/our-founder-mobile.png"
                 alt="SRI FABRIC — Founder Story Mr. Jignesh Mehta" 
-                width={800}
+                width={850}
                 height={600}
-                className="w-full h-full block object-cover select-none pointer-events-none"
-                containerClassName="w-full h-full"
+                className="w-full h-full block object-cover object-center select-none pointer-events-none"
+                containerClassName="absolute inset-0 w-full h-full"
               />
-
-              {/* Mobile Verse Overlay */}
-              <div className="absolute right-4 top-5 z-10 text-center text-white select-none pointer-events-none max-w-[180px] bg-black/40 backdrop-blur-xs p-3 rounded border border-white/10">
-                <div className="text-sm text-[#E5D7B7] mb-1">❖</div>
-                <h3 className="text-xs font-serif tracking-[0.2em] text-white uppercase leading-snug mb-1">
-                  A VISION<br />
-                  WOVEN WITH<br />
-                  PASSION
-                </h3>
-                <div className="w-6 h-px bg-[#E5D7B7]/60 mx-auto mb-1" />
-                <p className="text-[9px] font-sans tracking-widest text-[#E5D7B7] uppercase font-medium">
-                  FABRICS FOR A BRIGHTER TOMORROW
-                </p>
-              </div>
             </div>
 
           </div>
@@ -530,13 +492,13 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
               
               {/* Background Image Artwork */}
               <LazyImage 
-                src="/why sri all in.webp" 
-                fallbackSrc="/why sri all in.png"
+                src="/why-sri-all-in.webp" 
+                fallbackSrc="/why-sri-all-in.png"
                 alt="SRI FABRIC — Why Us? Quality & Commitment"
                 width={1683}
                 height={935}
                 className="w-full h-full object-cover block select-none pointer-events-none"
-                containerClassName="w-full h-full"
+                containerClassName="absolute inset-0 w-full h-full"
               />
 
               {/* 1. TOP-RIGHT IVORY PANEL */}
@@ -673,17 +635,17 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onRequestEnqui
               </div>
             </div>
 
-            {/* 3. Mobile Visual Artwork Banner (why sri1.png for mobile view) */}
+            {/* 3. Mobile Visual Artwork Banner (why-sri1 for mobile view) */}
             <div className="px-4 sm:px-5 py-4 bg-[#FAF7F2] border-b border-[#B69A67]/20">
               <div className="relative w-full aspect-[1882/836] overflow-hidden rounded-[2px] border border-[#B69A67]/35 shadow-[0_4px_20px_-4px_rgba(19,0,0,0.08)] bg-[#130000] flex items-center justify-center">
                 <LazyImage 
-                  src="/why sri1.webp" 
-                  fallbackSrc="/why sri1.png"
+                  src="/why-sri1.webp" 
+                  fallbackSrc="/why-sri1.png"
                   alt="SRI FABRICS — Fabrics For A Brighter Tomorrow"
                   width={1882}
                   height={836}
                   className="w-full h-full object-contain block select-none pointer-events-none"
-                  containerClassName="w-full h-full"
+                  containerClassName="absolute inset-0 w-full h-full"
                 />
               </div>
             </div>
